@@ -276,6 +276,20 @@ h1{font-size:clamp(32px,9vw,52px);font-weight:900}
 #install-app{display:inline-block}
 #toast{position:absolute;top:110px;left:50%;transform:translateX(-50%);width:min(92%,430px);background:#fff;color:#14213d;border:3px solid #ffb703;border-radius:18px;padding:10px 14px;font-weight:700;font-size:14px;text-align:center;z-index:15;pointer-events:none;opacity:0;transition:opacity .25s}
 @media(orientation:landscape) and (max-height:520px){#hud-bottom{bottom:52px!important}.ctrl-btn{width:64px;height:64px}.ctrl-jump{width:76px;height:76px}#toast{top:56px}.hero{display:none}}
+
+/* V0.5 */
+.menu{max-width:380px;padding:18px}.menu .hero{width:84px}.menu h1{font-size:34px}
+.menu input{width:100%;padding:13px;border-radius:14px;border:2px solid #75dcff;background:#08142b;color:#fff;font-size:16px;text-align:center}
+.play{width:100%;margin:12px 0;font-size:22px;padding:15px}.menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.menu-grid .btn{padding:11px 6px;font-size:13px}
+details{margin-top:12px;font-size:13px;line-height:1.5;color:#c5d9e9}
+#prog{flex-basis:100%;height:20px;border-radius:99px;background:#08162ccc;border:2px solid #fff;position:relative;overflow:hidden}
+#prog i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#2ed573,#ffd166)}#prog b{position:relative;display:block;text-align:center;font-size:12px;line-height:16px;text-shadow:0 1px 3px #000}
+#toast{top:135px}
+#joy{display:none;width:136px;height:136px;border-radius:50%;background:#10304ccc;border:3px solid #b6eaff;touch-action:none;position:relative}
+#joy i{position:absolute;left:36px;top:36px;width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#2a93b5);box-shadow:0 6px 12px #0009;pointer-events:none}
+@media(orientation:landscape) and (max-height:520px){#hud-bottom{bottom:calc(14px + env(safe-area-inset-bottom,0px))!important;left:max(18px,env(safe-area-inset-left));right:max(18px,env(safe-area-inset-right))}
+#joy{width:116px;height:116px}#joy i{left:26px;top:26px}#prog{flex-basis:200px}#toast{top:58px}
+.menu{max-width:640px;display:grid;grid-template-columns:200px 1fr;align-items:center;column-gap:16px}.menu .hero{display:block;margin:auto;grid-column:1}.menu h1{grid-column:1;font-size:26px}.menu-body{grid-column:2;grid-row:1/3}.play{margin:8px 0;padding:11px}}
 </style>
 </head>
 <body>
@@ -312,31 +326,22 @@ h1{font-size:clamp(32px,9vw,52px);font-weight:900}
 
   <!-- START SCREEN -->
   <div class="overlay" id="screen-start">
-    <div class="card">
-      <img class="hero" src="icon-512.png" alt=""><h1>DESAFIO PDW</h1>
-      <h2>Aventura das Plaquetas</h2>
-      <p class="subtitle">
-        Explore o interior dos vasos sanguíneos, colete plaquetas normais e jovens, observe o <strong>PDW (Amplitude de Distribuição de Plaquetas)</strong> variar em tempo real e responda aos desafios de hematologia!
-      </p>
-      <div class="legend">
-        <span>🟢 Plaqueta Normal</span>
-        <span>🟡 Plaqueta Jovem (Grande)</span>
-        <span>❓ Pergunta PDW</span>
-        <span>☣️ Toxina</span>
-        <span>🏁 Portal da Fase</span><span>👟 Pule em cima da toxina para vencê-la</span><span>⭐ 3 por fase: concluir, coletar tudo, sem dano</span>
+    <div class="card menu">
+      <img class="hero" src="icon-512.png" alt="">
+      <h1>DESAFIO PDW</h1>
+      <div class="menu-body">
+        <input type="text" id="player-name-input" placeholder="Seu nome" maxlength="24" aria-label="Seu nome">
+        <button class="btn play" onclick="startGame()">▶ JOGAR</button>
+        <div class="menu-grid">
+          <button class="btn btn-secondary ctl" onclick="toggleControl()"></button>
+          <button class="btn btn-secondary" onclick="goLandscape()">🔄 Deitar tela</button>
+          <button class="btn btn-secondary" onclick="openRanking()">🏆 Ranking</button>
+          <button class="btn btn-green" id="install-app" onclick="installApp()">📲 Instalar</button>
+        </div>
+        <details><summary>Como jogar</summary>Colete plaquetas, pule sobre as toxinas, responda à pergunta ❓ e chegue à 🏁. No computador: setas ou A/D e Espaço.</details>
+        <p class="install-note" id="install-help"></p>
+        <p class="install-note">Versão 0.5</p>
       </div>
-      <div class="input-box">
-        <label for="player-name-input">Nome do(a) Cientista / Aluno(a):</label>
-        <input type="text" id="player-name-input" placeholder="Digite seu nome..." maxlength="24">
-      </div>
-      <p class="install-note">Versão 0.4</p><div class="btn-row">
-        <button class="btn" onclick="startGame()">🚀 INICIAR MISSÃO</button>
-        <button class="btn btn-secondary" onclick="openRanking()">🏆 RANKING</button>
-        <button class="btn btn-green" id="install-app" onclick="installApp()">📲 INSTALAR APP</button>
-      </div>
-      <p class="subtitle" style="margin-top:12px; margin-bottom:0; font-size:12px;">
-        Controles: <strong>Setas / WASD</strong> e <strong>Espaço</strong> no computador, ou botões elevados na tela no celular.<br><span class="install-note" id="install-help">Android: use Instalar app. iPhone: abra no Safari, toque em Compartilhar e escolha “Adicionar à Tela de Início”.</span>
-      </p>
     </div>
   </div>
 
@@ -361,6 +366,8 @@ h1{font-size:clamp(32px,9vw,52px);font-weight:900}
       <div class="btn-row">
         <button class="btn btn-green" onclick="togglePause()">▶ Continuar</button>
         <button class="btn btn-secondary" onclick="restartStage()">🔄 Reiniciar Fase</button>
+        <button class="btn btn-secondary ctl" onclick="toggleControl()"></button>
+        <button class="btn btn-secondary" onclick="goLandscape()">📱 Deitar tela</button>
         <button class="btn btn-danger" onclick="goHome()">🏠 Início</button>
       </div>
     </div>
@@ -383,8 +390,8 @@ h1{font-size:clamp(32px,9vw,52px);font-weight:900}
   <div class="overlay hidden" id="screen-victory">
     <div class="card">
       <h1>🎉 PARABÉNS!</h1>
-      <h2 id="victory-name">CIENTISTA, VOCÊ DOMINA O PDW!</h2>
-      <p class="subtitle">Você percorreu o vaso sanguíneo, entendeu a anisocitose plaquetária e concluiu todos os desafios.</p>
+      <h2 id="victory-name">CIENTISTA, MISSÃO CUMPRIDA!</h2>
+      <p class="subtitle">Você percorreu o sistema circulatório e concluiu todos os desafios.</p>
       <div class="stats-grid">
         <div class="stat-box"><div class="val" id="vic-score">0</div><div class="lbl">Pontos</div></div>
         <div class="stat-box"><div class="val" id="vic-stars">0</div><div class="lbl">Estrelas</div></div>
@@ -605,6 +612,26 @@ h1{font-size:clamp(32px,9vw,52px);font-weight:900}
     }
   ];
 
+  const BANK=[
+  ['Quantas cavidades tem o coração humano?','Quatro','Duas','Três','São dois átrios e dois ventrículos.'],
+  ['Qual vaso leva o sangue do coração para o corpo?','Artéria','Veia','Vaso linfático','As artérias saem do coração.'],
+  ['Qual vaso traz o sangue de volta ao coração?','Veia','Artéria','Aorta','As veias chegam ao coração.'],
+  ['Qual célula transporta a maior parte do oxigênio?','Hemácia','Leucócito','Plaqueta','A hemoglobina das hemácias carrega o oxigênio.'],
+  ['Qual célula do sangue atua na defesa do organismo?','Leucócito','Hemácia','Plaqueta','Leucócitos são os glóbulos brancos.'],
+  ['Qual é a principal função das plaquetas?','Ajudar na coagulação','Transportar oxigênio','Produzir anticorpos','Elas ajudam a estancar sangramentos.'],
+  ['Onde ocorrem as trocas entre o sangue e os tecidos?','Capilares','Artérias','Veias','A parede fina dos capilares permite as trocas.'],
+  ['Na pequena circulação, o sangue vai do coração para onde?','Pulmões','Rins','Cérebro','Nos pulmões ele recebe oxigênio e libera gás carbônico.'],
+  ['Qual é a maior artéria do corpo?','Aorta','Artéria pulmonar','Carótida','A aorta sai do ventrículo esquerdo.'],
+  ['Qual cavidade bombeia o sangue para o corpo todo?','Ventrículo esquerdo','Ventrículo direito','Átrio direito','Ele tem a parede muscular mais espessa.'],
+  ['Para que servem as válvulas do coração?','Impedir o refluxo do sangue','Produzir sangue','Filtrar o sangue','Elas mantêm o fluxo em um só sentido.'],
+  ['Qual é o principal componente do plasma?','Água','Gordura','Ferro','O plasma é formado por cerca de 90% de água.'],
+  ['A artéria pulmonar transporta sangue:','Pobre em oxigênio','Rico em oxigênio','Sem hemácias','Ela leva o sangue do ventrículo direito aos pulmões.'],
+  ['Onde as células do sangue são produzidas no adulto?','Medula óssea','Coração','Fígado','A medula óssea vermelha produz as células do sangue.']];
+  let deck=[];
+  const mix=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
+  function ask(){if(!deck.length)deck=mix([...BANK]);const [q,a,b,c,why]=deck.pop(),o=mix([a,b,c]);
+    return{title:'❓ Sistema circulatório',q,opts:o,correct:o.indexOf(a),okMsg:'Correto! '+why,errMsg:'Ainda não. Pense mais um pouco.'};}
+
   // Runtime clones of stage collectibles/hazards
   let currentStage = null;
   const player = { x: 100, y: 400, w: 36, h: 48, vx: 0, vy: 0, onGround: false, facing: 1, invuln: 0, anim: 0, hurtLock: 0 };
@@ -653,11 +680,12 @@ h1{font-size:clamp(32px,9vw,52px);font-weight:900}
     camX = 0;
     const C=currentStage, mv=[{2:[40,0]},{2:[40,0],4:[0,22]},{2:[35,0],4:[0,25],6:[0,30]}][idx];
     C.platforms=tpl.platforms.map((p,i)=>({...p,bx:p.x,by:p.y,m:mv[i]}));
+    Object.assign(C.quiz,ask());
     const on=o=>C.platforms.find(p=>o.x>=p.x&&o.x<=p.x+p.w&&p.y>=o.y&&p.y-o.y<100);
     [...C.platelets,...C.hazards,C.quiz].forEach(o=>o.on=on(o));
     snap={score,stars,sizes:[...collectedSizes],c:quizCorrect,t:quizTotal};
     safe={x:80,y:430}; hurt=false; coyote=buffer=0;
-    say(['PDW mede quanto o TAMANHO das plaquetas varia.','Plaquetas jovens costumam ser maiores. Cuidado: plataformas se movem!','PDW se interpreta junto com a contagem de plaquetas e o VPM.'][idx]);
+    say(['O coração bombeia o sangue pelo corpo todo.','Hemácias levam oxigênio. Cuidado: plataformas se movem!','Plaquetas ajudam a fechar os machucados.'][idx]);
     updateHUD();
   }
   function rewind(){score=snap.score;stars=snap.stars;collectedSizes=[...snap.sizes];quizCorrect=snap.c;quizTotal=snap.t;}
@@ -763,7 +791,7 @@ h1{font-size:clamp(32px,9vw,52px);font-weight:900}
       name: playerName, score, stars, acc,
       date: new Date().toLocaleDateString('pt-BR')
     });
-    document.getElementById('victory-name').textContent = `${playerName.toUpperCase()}, VOCÊ DOMINA O PDW!`;
+    document.getElementById('victory-name').textContent = `${playerName.toUpperCase()}, MISSÃO CUMPRIDA!`;
     document.getElementById('vic-score').textContent = score;
     document.getElementById('vic-stars').textContent = stars;
     document.getElementById('vic-pdw').textContent = pdw;
@@ -804,6 +832,21 @@ h1{font-size:clamp(32px,9vw,52px);font-weight:900}
   pad.addEventListener('pointermove',e=>{if(pad.hasPointerCapture(e.pointerId))steer(e);});
   ['pointerup','pointercancel','lostpointercapture'].forEach(n=>pad.addEventListener(n,()=>keys.left=keys.right=false));
   pad.addEventListener('contextmenu',e=>e.preventDefault());
+  const joy=document.createElement('div');joy.id='joy';joy.innerHTML='<i></i>';pad.after(joy);
+  const knob=joy.firstChild;
+  const move=e=>{e.preventDefault();const r=joy.getBoundingClientRect();let x=(e.clientX-r.left-r.width/2)/(r.width*.35),y=(e.clientY-r.top-r.height/2)/(r.width*.35);const m=Math.max(1,Math.hypot(x,y));x/=m;y/=m;knob.style.transform=`translate(${x*36}px,${y*36}px)`;keys.axis=Math.abs(x)<.18?0:Math.sign(x)*Math.min(1,Math.abs(x)*1.35);};
+  joy.addEventListener('pointerdown',e=>{joy.setPointerCapture(e.pointerId);move(e);});
+  joy.addEventListener('pointermove',e=>{if(joy.hasPointerCapture(e.pointerId))move(e);});
+  ['pointerup','pointercancel','lostpointercapture'].forEach(n=>joy.addEventListener(n,()=>{keys.axis=0;knob.style.transform='';}));
+  let analog=localStorage.getItem('pdw_ctl')==='joy';
+  function applyControl(){pad.style.display=analog?'none':'flex';joy.style.display=analog?'block':'none';keys.axis=0;document.querySelectorAll('.ctl').forEach(b=>b.textContent=analog?'🕹️ Analógico':'◀▶ Botões');}
+  window.toggleControl=()=>{analog=!analog;localStorage.setItem('pdw_ctl',analog?'joy':'btn');applyControl();};
+  applyControl();
+  window.goLandscape=async()=>{try{await document.documentElement.requestFullscreen();await screen.orientation.lock('landscape');}catch(e){alert('Desative o bloqueio de rotação do aparelho e vire o celular de lado.');}};
+  document.getElementById('hud-pdw-val').parentElement.style.display='none';
+  document.getElementById('vic-pdw').parentElement.style.display='none';
+  document.getElementById('hud-player').style.display=document.getElementById('hud-stage').style.display='none';
+  const prog=document.createElement('div');prog.id='prog';prog.innerHTML='<i></i><b></b>';document.getElementById('hud-top').append(prog);
   document.querySelector('#hud-top .hud-group').prepend(document.getElementById('hud-lives'));
   bindTouch('btn-jump', 'jump');
 
@@ -863,8 +906,8 @@ h1{font-size:clamp(32px,9vw,52px);font-weight:900}
       for(const o of [...C.platelets,...C.hazards,C.quiz]) if(o.on===p){o.x+=dx;o.y+=dy;if(o.minX!==undefined){o.minX+=dx;o.maxX+=dx;}}
       if(P.ground===p){P.x+=dx;P.y+=dy;}
     }
-    const dir=(keys.right?1:0)-(keys.left?1:0), a=(P.onGround?2400:1500)*dt;
-    P.vx+=Math.max(-a,Math.min(a,dir*285-P.vx)); if(dir)P.facing=dir;
+    const dir=keys.axis||(keys.right?1:0)-(keys.left?1:0), a=(P.onGround?2400:1500)*dt;
+    P.vx+=Math.max(-a,Math.min(a,dir*285-P.vx)); if(dir)P.facing=Math.sign(dir);
     P.anim+=Math.abs(P.vx)*dt*.055;
     coyote=P.onGround?.11:coyote-dt;
     buffer=keys.jump&&!held?.13:buffer-dt;
@@ -925,7 +968,8 @@ h1{font-size:clamp(32px,9vw,52px);font-weight:900}
       ctx.globalAlpha=.12*d;oval(x,y,12*d,8*d,ball(x,y,12*d,'#ff8a9e','#8c1c3c'),i);oval(x,y,5*d,3*d,'#7a1533',i);}
     ctx.globalAlpha=1; if(!C)return;
     const tc=document.querySelector('.touch-controls').getBoundingClientRect();
-    const reserve=tc.height?h-tc.top+16:100, z=Math.max(.45,Math.min((h-reserve)/430,w/520,1.4)), vw=w/z;
+    const land=w>h&&h<520, reserve=land?70:tc.height?h-tc.top+16:100, z=Math.max(.55,Math.min((h-reserve)/(land?335:380),w/360,2.1)), vw=w/z;
+    const G=player.x/(C.goalX-18),pc=Math.round(Math.max(0,Math.min(1,G))*100),pb=document.getElementById('prog');pb.children[0].style.width=pc+'%';pb.children[1].textContent=`Fase ${stageIdx+1}/${stages.length} · ${pc}%`;
     const target=Math.max(0,Math.min(C.width-vw,player.x-vw*.4+player.facing*60));
     camX+=(target-camX)*Math.min(1,fdt*7);
     ctx.save();ctx.translate(-camX*z,h-reserve-520*z);ctx.scale(z,z);
@@ -936,12 +980,12 @@ h1{font-size:clamp(32px,9vw,52px);font-weight:900}
       poly(m?'#ffe29a':'#9ff0ff',[x,y],[x+14,y-10],[x+W+14,y-10],[x+W,y]);
       for(let k=x+22;k<x+W-12;k+=46)oval(k,y+19,7,5,'#ffffff2a');
     }
-    for(const pl of C.platelets){if(pl.collected)continue;const r=pl.type==='large'?17:12,y=pl.y+Math.sin(t*4+pl.x)*4;
+    for(const pl of C.platelets){if(pl.collected)continue;const r=pl.type==='large'?20:15,y=pl.y+Math.sin(t*4+pl.x)*4;
       const big=pl.type==='large';oval(pl.x,y,r,r*.8,ball(pl.x,y,r,big?'#fff4b0':'#d5fff0',big?'#d9731c':'#0b9b78'));
       oval(pl.x-4,y-1,2,3,'#123');oval(pl.x+4,y-1,2,3,'#123');ctx.strokeStyle='#123';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(pl.x,y+2,4,.3,2.8);ctx.stroke();}
     const q=C.quiz;if(!q.answered){const y=q.y+Math.sin(t*5)*5;oval(q.x,y,23,23,ball(q.x,y,23,'#fff0a8','#f08a00'));ctx.fillStyle='#5a2a00';ctx.font='900 30px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('?',q.x,y+2);}
     for(const e of C.hazards){if(e.dead)continue;ctx.save();ctx.translate(e.x+18,e.y+8+Math.sin(t*9+e.x)*2);
-      const s=e.mad?1.2:1;oval(0,22,22,5,'#0006');ctx.scale(s,s);
+      const s=e.mad?1.35:1.15;oval(0,22,22,5,'#0006');ctx.scale(s,s);
       for(let k=0;k<10;k++){const n=k*.628+t*(e.mad?3:1),c=Math.cos(n),v=Math.sin(n);poly('#d6f23c',[c*30,v*30],[-v*6+c*17,c*6+v*17],[v*6+c*17,-c*6+v*17]);}
       oval(0,0,22,21,ball(0,0,22,e.mad?'#ff8a5c':'#c58bff',e.mad?'#8a0f1f':'#3d1470'));
       oval(-8,-5,7,8,'#fff');oval(8,-4,5,6,'#fff');oval(-7+e.dir*2,-4,3,3,e.mad?'#e00':'#111');oval(8+e.dir*2,-3,2,2,e.mad?'#e00':'#111');
@@ -953,7 +997,7 @@ h1{font-size:clamp(32px,9vw,52px);font-weight:900}
     const P=player,run=P.onGround&&Math.abs(P.vx)>25,sw=run?Math.sin(P.anim):0,sq=(P.squash||0)*1.1,air=P.onGround?0:Math.max(-.18,Math.min(.18,-P.vy/2600));
     ctx.save();ctx.translate(P.x+18,P.y+48);if(P.onGround)oval(0,1,20,5,'#0006');
     ctx.globalAlpha=P.invuln>0&&Math.floor(P.invuln*12)%2?.4:1;
-    ctx.scale(P.facing*(1+sq-air),1-sq+air);ctx.rotate(run?.08:0);
+    ctx.scale(1.3*P.facing*(1+sq-air),1.3*(1-sq+air));ctx.rotate(run?.08:0);
     const limb=(x,y,a,len,c,foot)=>{ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.strokeStyle=c;ctx.lineWidth=7;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,len);ctx.stroke();oval(foot?3:0,len,foot?8:4,4,foot?'#ff9f1c':'#ffd2ad');ctx.restore();};
     const j=P.onGround?0:.6;
     limb(-6,-14,sw*.8+j,11,'#16344f',true);limb(-10,-28,-sw-j*3,11,'#9cc4dd');
