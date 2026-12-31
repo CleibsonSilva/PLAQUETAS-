@@ -290,6 +290,8 @@ details{margin-top:12px;font-size:13px;line-height:1.5;color:#c5d9e9}
 @media(orientation:landscape) and (max-height:520px){#hud-bottom{bottom:calc(14px + env(safe-area-inset-bottom,0px))!important;left:max(18px,env(safe-area-inset-left));right:max(18px,env(safe-area-inset-right))}
 #joy{width:116px;height:116px}#joy i{left:26px;top:26px}#prog{flex-basis:200px}#toast{top:58px}
 .menu{max-width:640px;display:grid;grid-template-columns:200px 1fr;align-items:center;column-gap:16px}.menu .hero{display:block;margin:auto;grid-column:1}.menu h1{grid-column:1;font-size:26px}.menu-body{grid-column:2;grid-row:1/3}.play{margin:8px 0;padding:11px}}
+#rotate{display:none;position:fixed;inset:0;z-index:18;background:#071b2bf5;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:24px;gap:18px}
+@media(orientation:portrait) and (pointer:coarse){body:not(.upright):has(#hud-top[style*="flex"]) #rotate{display:flex}}
 </style>
 </head>
 <body>
@@ -327,7 +329,7 @@ details{margin-top:12px;font-size:13px;line-height:1.5;color:#c5d9e9}
   <!-- START SCREEN -->
   <div class="overlay" id="screen-start">
     <div class="card menu">
-      <img class="hero" src="icon-512.png" alt="">
+      <img class="hero" src="player.png" alt="">
       <h1>DESAFIO PDW</h1>
       <div class="menu-body">
         <input type="text" id="player-name-input" placeholder="Seu nome" maxlength="24" aria-label="Seu nome">
@@ -338,9 +340,9 @@ details{margin-top:12px;font-size:13px;line-height:1.5;color:#c5d9e9}
           <button class="btn btn-secondary" onclick="openRanking()">🏆 Ranking</button>
           <button class="btn btn-green" id="install-app" onclick="installApp()">📲 Instalar</button>
         </div>
-        <details><summary>Como jogar</summary>Colete plaquetas, pule sobre as toxinas, responda à pergunta ❓ e chegue à 🏁. No computador: setas ou A/D e Espaço.</details>
+        <details><summary>Como jogar</summary>Empurre caixas até os botões, use elevadores e pontes, fuja do ácido, acerte as perguntas ❓ para abrir os portões e vença o chefão 👑 pulando nele. No computador: setas ou A/D e Espaço.</details>
         <p class="install-note" id="install-help"></p>
-        <p class="install-note">Versão 0.5</p>
+        <p class="install-note">Versão 0.6</p>
       </div>
     </div>
   </div>
@@ -493,125 +495,11 @@ details{margin-top:12px;font-size:13px;line-height:1.5;color:#c5d9e9}
   let activeQuiz = null;
   let collectedSizes = [6, 6, 6]; // tracks sizes for live PDW calculation
 
-  // Stage definitions
-  const stages = [
-    {
-      name: 'Fase 1: Vaso Sanguíneo',
-      bg1: '#4a1228', bg2: '#1f0712',
-      width: 2200,
-      platforms: [
-        { x: 0, y: 520, w: 620, h: 120 },
-        { x: 680, y: 470, w: 280, h: 36 },
-        { x: 1020, y: 410, w: 280, h: 36 },
-        { x: 1360, y: 470, w: 320, h: 36 },
-        { x: 1740, y: 520, w: 460, h: 120 }
-      ],
-      platelets: [
-        { x: 260, y: 465, type: 'normal' }, { x: 340, y: 465, type: 'normal' },
-        { x: 460, y: 465, type: 'normal' }, { x: 760, y: 415, type: 'large' },
-        { x: 860, y: 415, type: 'normal' }, { x: 1120, y: 355, type: 'large' },
-        { x: 1480, y: 415, type: 'normal' }, { x: 1580, y: 415, type: 'large' }
-      ],
-      hazards: [
-        { x: 540, y: 492, w: 36, h: 28, dir: 1, minX: 490, maxX: 580, speed: 60 },
-        { x: 1420, y: 442, w: 36, h: 28, dir: 1, minX: 1380, maxX: 1620, speed: 80 }
-      ],
-      quiz: {
-        x: 1160, y: 345, answered: false,
-        title: '❓ Pergunta 1 – O que é PDW?',
-        q: 'No hemograma completo, o que o índice PDW (Amplitude de Distribuição de Plaquetas) mede?',
-        opts: [
-          'A) A variação no tamanho das plaquetas presentes no sangue.',
-          'B) A quantidade total de glóbulos vermelhos.',
-          'C) O nível de glicose circulante no plasma.'
-        ],
-        correct: 0,
-        okMsg: 'Correto! O PDW avalia se as plaquetas têm tamanhos parecidos (PDW normal) ou muito diferentes entre si (PDW alto / anisocitose plaquetária).',
-        errMsg: 'Quase lá! Lembre-se: PDW vem de "Platelet Distribution Width", que mede a variação no tamanho das plaquetas.'
-      },
-      goalX: 2050, goalY: 430
-    },
-    {
-      name: 'Fase 2: Medula Óssea Ativa',
-      bg1: '#3b153c', bg2: '#180819',
-      width: 2400,
-      platforms: [
-        { x: 0, y: 520, w: 450, h: 120 },
-        { x: 520, y: 450, w: 230, h: 36 },
-        { x: 820, y: 380, w: 240, h: 36 },
-        { x: 1140, y: 460, w: 260, h: 36 },
-        { x: 1480, y: 390, w: 240, h: 36 },
-        { x: 1800, y: 460, w: 180, h: 36 },
-        { x: 2030, y: 520, w: 370, h: 120 }
-      ],
-      platelets: [
-        { x: 240, y: 465, type: 'normal' }, { x: 320, y: 465, type: 'large' },
-        { x: 600, y: 395, type: 'large' }, { x: 920, y: 325, type: 'large' },
-        { x: 1240, y: 405, type: 'normal' }, { x: 1320, y: 405, type: 'large' },
-        { x: 1580, y: 335, type: 'normal' }, { x: 1880, y: 405, type: 'large' }
-      ],
-      hazards: [
-        { x: 870, y: 352, w: 36, h: 28, dir: 1, minX: 830, maxX: 1020, speed: 95 },
-        { x: 1220, y: 432, w: 36, h: 28, dir: -1, minX: 1150, maxX: 1350, speed: 90 },
-        { x: 1550, y: 362, w: 36, h: 28, dir: 1, minX: 1490, maxX: 1680, speed: 100 }
-      ],
-      quiz: {
-        x: 940, y: 315, answered: false,
-        title: '❓ Pergunta 2 – PDW Alto',
-        q: 'Um resultado de PDW alto (anisocitose plaquetária) geralmente indica:',
-        opts: [
-          'A) Todas as plaquetas são exatamente do mesmo tamanho.',
-          'B) Presença de plaquetas grandes e pequenas misturadas (ex.: produção ativa de novas plaquetas).',
-          'C) Ausência total de coagulação sanguínea em todos os casos.'
-        ],
-        correct: 1,
-        okMsg: 'Excelente! Quando a medula óssea libera plaquetas jovens (maiores) junto com antigas (menores), o PDW aumenta.',
-        errMsg: 'Não foi dessa vez. PDW alto significa maior variação de tamanho — mistura de plaquetas pequenas e grandes.'
-      },
-      goalX: 2240, goalY: 430
-    },
-    {
-      name: 'Fase 3: Diagnóstico Integrado',
-      bg1: '#152c4a', bg2: '#091423',
-      width: 2500,
-      platforms: [
-        { x: 0, y: 520, w: 420, h: 120 },
-        { x: 490, y: 440, w: 200, h: 36 },
-        { x: 760, y: 360, w: 220, h: 36 },
-        { x: 1050, y: 290, w: 260, h: 36 },
-        { x: 1380, y: 370, w: 240, h: 36 },
-        { x: 1700, y: 440, w: 220, h: 36 },
-        { x: 1990, y: 390, w: 180, h: 36 },
-        { x: 2200, y: 520, w: 300, h: 120 }
-      ],
-      platelets: [
-        { x: 220, y: 465, type: 'normal' }, { x: 560, y: 385, type: 'large' },
-        { x: 840, y: 305, type: 'normal' }, { x: 1120, y: 235, type: 'large' },
-        { x: 1460, y: 315, type: 'normal' }, { x: 1540, y: 315, type: 'large' },
-        { x: 1790, y: 385, type: 'normal' }, { x: 2060, y: 335, type: 'large' }
-      ],
-      hazards: [
-        { x: 520, y: 412, w: 36, h: 28, dir: 1, minX: 500, maxX: 650, speed: 95 },
-        { x: 1100, y: 262, w: 36, h: 28, dir: 1, minX: 1060, maxX: 1270, speed: 115 },
-        { x: 1740, y: 412, w: 36, h: 28, dir: -1, minX: 1710, maxX: 1880, speed: 105 }
-      ],
-      quiz: {
-        x: 1180, y: 225, answered: false,
-        title: '❓ Pergunta 3 – Interpretação Clínica',
-        q: 'Como os médicos costumam interpretar um PDW alterado isoladamente?',
-        opts: [
-          'A) Isoladamente, já fecha o diagnóstico de uma doença grave.',
-          'B) Sempre em conjunto com a contagem total de plaquetas, o VPM e os sintomas do paciente.',
-          'C) Não tem relação alguma com plaquetas ou hemograma.'
-        ],
-        correct: 1,
-        okMsg: 'Perfeito! Um PDW alterado isoladamente raramente é grave; ele deve ser analisado junto com o número de plaquetas e o VPM.',
-        errMsg: 'Tente novamente! O PDW nunca deve ser avaliado sozinho — sempre junto da contagem de plaquetas, do VPM e do quadro clínico.'
-      },
-      goalX: 2360, goalY: 430
-    }
-  ];
-
+  // Fases: cada letra é um trecho
+  const stages=[
+    {name:'Vaso Sanguíneo',bg1:'#7a1838',bg2:'#1f0712',hp:3,seq:'ffmfbfqfecfsfmqfbfefsqf'},
+    {name:'Mergulho no Plasma',bg1:'#1596b8',bg2:'#032a4a',hp:4,water:true,seq:'ffsfmfqfbfsfcfqfmfbfsqf'},
+    {name:'Laboratório do Coração',bg1:'#32205e',bg2:'#0a0a20',hp:5,seq:'fefmfcqfsfbfefqfcmfsbqf'}];
   const BANK=[
   ['Quantas cavidades tem o coração humano?','Quatro','Duas','Três','São dois átrios e dois ventrículos.'],
   ['Qual vaso leva o sangue do coração para o corpo?','Artéria','Veia','Vaso linfático','As artérias saem do coração.'],
@@ -667,32 +555,38 @@ details{margin-top:12px;font-size:13px;line-height:1.5;color:#c5d9e9}
     }
   }
 
-  function loadStage(idx) {
-    stageIdx = idx;
-    const tpl = stages[idx];
-    currentStage = {
-      ...tpl,
-      platelets: tpl.platelets.map(p => ({ ...p, collected: false })),
-      hazards: tpl.hazards.map(h => ({ ...h })),
-      quiz: { ...tpl.quiz, answered: false }
-    };
-    player.x = 80; player.y = 430; player.vx = 0; player.vy = 0; player.onGround = false; player.invuln = 0; player.anim = 0; player.hurtLock = 0;
-    camX = 0;
-    const C=currentStage, mv=[{2:[40,0]},{2:[40,0],4:[0,22]},{2:[35,0],4:[0,25],6:[0,30]}][idx];
-    C.platforms=tpl.platforms.map((p,i)=>({...p,bx:p.x,by:p.y,m:mv[i]}));
-    Object.assign(C.quiz,ask());
-    const on=o=>C.platforms.find(p=>o.x>=p.x&&o.x<=p.x+p.w&&p.y>=o.y&&p.y-o.y<100);
-    [...C.platelets,...C.hazards,C.quiz].forEach(o=>o.on=on(o));
-    snap={score,stars,sizes:[...collectedSizes],c:quizCorrect,t:quizTotal};
-    safe={x:80,y:430}; hurt=false; coyote=buffer=0;
-    say(['O coração bombeia o sangue pelo corpo todo.','Hemácias levam oxigênio. Cuidado: plataformas se movem!','Plaquetas ajudam a fechar os machucados.'][idx]);
-    updateHUD();
+  function build(t){
+    const C={...t,platforms:[],platelets:[],hazards:[],acid:[],buttons:[],crates:[],doors:[]};let x=0;
+    const pf=(a,y,w,o)=>{const p={x:a,y,w,h:y>=520?120:30,bx:a,by:y,...o};C.platforms.push(p);return p;};
+    const coin=(a,y,n)=>{for(let i=0;i<n;i++)C.platelets.push({x:a+i*55,y,type:i%3==2?'large':'normal'});};
+    const foe=(a,w)=>{const k=['germ','hop','fly'][C.hazards.length%3];C.hazards.push({k,x:a+w/2,y:492,w:40,h:30,minX:a,maxX:a+w,dir:1,speed:70+t.hp*12});};
+    const door=(a,o)=>{const d=pf(a,-600,40,{wall:true,...o});d.h=1120;C.doors.push(d);return d;};
+    [...t.seq].forEach((c,i)=>{
+      if(c=='f'){pf(x,520,560);pf(x+200,410,150);coin(x+220,370,3);coin(x+40,470,2);if(i)foe(x+260,260);x+=560;}
+      if(c=='m'){pf(x,520,120);C.acid.push({x:x+120,w:480});pf(x+170,460,110,{m:[60,0]});pf(x+420,420,110,{m:[0,55]});coin(x+200,360,4);pf(x+600,520,120);x+=720;}
+      if(c=='s'){pf(x,520,100);C.acid.push({x:x+100,w:520});[150,300,450].forEach((d,n)=>{pf(x+d,n==1?400:460,90);coin(x+d+45,n==1?355:415,1);});pf(x+620,520,100);x+=720;}
+      if(c=='b'){pf(x,520,300);const b={x:x+190,y:520};C.buttons.push(b);C.acid.push({x:x+300,w:420});pf(x+300,520,420,{bridge:b});coin(x+350,470,6);pf(x+720,520,160);x+=880;}
+      if(c=='e'){pf(x,520,620);pf(x+180,520,130,{lift:true});pf(x+320,260,260,{wall:true}).h=400;coin(x+350,215,4);x+=620;}
+      if(c=='c'){pf(x,520,700);const b={x:x+420,y:520,crate:true};C.buttons.push(b);C.crates.push({x:x+170,y:464,w:56,h:56,min:x+60,b});door(x+560,{btn:b});coin(x+600,470,2);x+=700;}
+      if(c=='q'){pf(x,520,500);door(x+300,{quiz:ask()});x+=500;}
+    });
+    pf(x,520,1100);pf(x+250,400,130);pf(x+650,400,130);
+    C.boss={x:x+700,y:415,w:110,h:105,hp:t.hp,max:t.hp,vy:0,cool:2,hit:0,start:x+80,end:x+900,shots:[]};
+    door(x+920,{boss:C.boss});C.goalX=x+1030;C.goalY=430;C.width=x+1100;return C;
+  }
+  function loadStage(idx){
+    stageIdx=idx;currentStage=build(stages[idx]);
+    Object.assign(player,{x:80,y:430,vx:0,vy:0,invuln:1,ground:null,onGround:false});camX=camY=0;
+    snap={score,stars,sizes:[...collectedSizes],c:quizCorrect,t:quizTotal};safe={x:80,y:430};check=safe;hurt=false;
+    say(['Vaso sanguíneo: empurre caixas, aperte botões e derrote o chefão!','Fase na água! Toque em pular várias vezes para nadar.','Última fase: o chefão do coração espera você.'][idx]);updateHUD();
   }
   function rewind(){score=snap.score;stars=snap.stars;collectedSizes=[...snap.sizes];quizCorrect=snap.c;quizTotal=snap.t;}
-  let snap,safe,hurt,coyote=0,buffer=0,held=false,clock=0,fx=[],toastT;
+  let snap,safe,check,hurt,coyote=0,buffer=0,held=false,clock=0,camY=0,fx=[],toastT;
+  const hero=new Image();hero.src='player.png';
   const toast=document.createElement('div');toast.id='toast';document.getElementById('game-wrapper').append(toast);
   function say(t){toast.textContent=t;toast.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>toast.style.opacity=0,3500);}
   function burst(x,y,c,t){for(let i=0;i<10;i++)fx.push({x,y,vx:(Math.random()-.5)*240,vy:-Math.random()*220,l:.6,c});if(t)fx.push({x,y:y-20,vx:0,vy:-50,l:.9,c,t});}
+  const flat=()=>matchMedia('(orientation:portrait) and (pointer:coarse)').matches&&!document.body.classList.contains('upright');
 
   window.startGame = function() {
     const inp = document.getElementById('player-name-input').value.trim();
@@ -898,120 +792,118 @@ details{margin-top:12px;font-size:13px;line-height:1.5;color:#c5d9e9}
     requestAnimationFrame(loop);
   }
 
-  function update(dt) {
-    clock+=dt; const P=player, C=currentStage;
-    for(const p of C.platforms){ if(!p.m) continue;
-      const k=Math.sin(clock*1.3), dx=p.bx+p.m[0]*k-p.x, dy=p.by+p.m[1]*k-p.y;
-      p.x+=dx; p.y+=dy;
-      for(const o of [...C.platelets,...C.hazards,C.quiz]) if(o.on===p){o.x+=dx;o.y+=dy;if(o.minX!==undefined){o.minX+=dx;o.maxX+=dx;}}
-      if(P.ground===p){P.x+=dx;P.y+=dy;}
-    }
-    const dir=keys.axis||(keys.right?1:0)-(keys.left?1:0), a=(P.onGround?2400:1500)*dt;
-    P.vx+=Math.max(-a,Math.min(a,dir*285-P.vx)); if(dir)P.facing=Math.sign(dir);
+  const hit=(a,b)=>a.x+a.w>b.x&&a.x<b.x+b.w&&a.y+a.h>b.y&&a.y<b.y+b.h;
+  const open=p=>p.bridge?!p.bridge.on:p.btn?p.btn.on:p.quiz?p.quiz.answered:p.boss?p.boss.hp<=0:false;
+  function update(dt){
+    if(flat())return; clock+=dt; const P=player,C=currentStage,wet=C.water;
+    const solids=C.platforms.filter(p=>!open(p));
+    for(const p of solids){let nx=p.x,ny=p.y;
+      if(p.m){const k=Math.sin(clock*1.3);nx=p.bx+p.m[0]*k;ny=p.by+p.m[1]*k;}
+      if(p.lift)ny=Math.max(260,Math.min(520,p.y+(P.ground===p?-130:130)*dt));
+      if(P.ground===p){P.x+=nx-p.x;P.y+=ny-p.y;}p.x=nx;p.y=ny;}
+    const dir=keys.axis||(keys.right?1:0)-(keys.left?1:0),a=(wet?900:P.onGround?2400:1500)*dt;
+    P.vx+=Math.max(-a,Math.min(a,dir*(wet?220:285)-P.vx));if(dir)P.facing=Math.sign(dir);
     P.anim+=Math.abs(P.vx)*dt*.055;
-    coyote=P.onGround?.11:coyote-dt;
-    buffer=keys.jump&&!held?.13:buffer-dt;
-    if(buffer>0&&coyote>0){P.vy=-590;coyote=buffer=0;P.onGround=false;P.ground=null;beep(340);burst(P.x+18,P.y+48,'#bfefff');}
-    if(!keys.jump&&held&&P.vy<-220)P.vy=-220;
+    coyote=P.onGround?.11:coyote-dt;buffer=keys.jump&&!held?.13:buffer-dt;
+    if(buffer>0&&(coyote>0||wet)){P.vy=wet?-290:-640;coyote=buffer=0;P.ground=null;beep(wet?250:340);}
+    if(!wet&&!keys.jump&&held&&P.vy<-240)P.vy=-240;
     held=keys.jump;
-    P.vy=Math.min(900,P.vy+1280*dt); const foot=P.y+P.h, was=P.onGround;
-    P.x=Math.max(0,Math.min(C.width-P.w,P.x+P.vx*dt)); P.y+=P.vy*dt;
-    P.onGround=false; P.ground=null;
-    for(const p of C.platforms) if(P.vy>=0&&P.x+P.w>p.x&&P.x<p.x+p.w&&foot<=p.y+8&&P.y+P.h>=p.y){
+    P.vy=Math.min(wet?170:900,P.vy+(wet?480:1350)*dt);
+    P.x=Math.max(0,Math.min(C.width-P.w,P.x+P.vx*dt));
+    for(const p of solids)if(p.wall&&hit(P,p)&&P.y+P.h>p.y+10){P.x=P.x+18<p.x+p.w/2?p.x-P.w:p.x+p.w;P.vx=0;}
+    for(const c of C.crates)if(hit(P,c)&&P.y+P.h>c.y+12){const r=P.x+18<c.x+28;c.x=Math.max(c.min,Math.min(c.b.x-10,r?P.x+P.w:P.x-c.w));P.x=r?c.x-P.w:c.x+c.w;}
+    const foot=P.y+P.h;P.y=Math.max(-200,P.y+P.vy*dt);P.onGround=false;P.ground=null;
+    for(const p of [...solids,...C.crates])if(P.vy>=0&&P.x+P.w>p.x&&P.x<p.x+p.w&&foot<=p.y+8&&P.y+P.h>=p.y){
       P.y=p.y-P.h;P.vy=0;P.onGround=true;P.ground=p;
-      if(!p.m&&P.x>p.x+20&&P.x+P.w<p.x+p.w-20&&!C.hazards.some(h=>!h.dead&&h.on===p)) safe={x:P.x,y:P.y};
+      if(p.y==520&&!p.bridge&&P.x>p.x+20&&P.x+60<p.x+p.w&&!C.acid.some(q=>P.x+70>q.x&&P.x-40<q.x+q.w))safe={x:P.x,y:P.y};}
+    for(const b of C.buttons)if(!b.on&&(b.crate?C.crates:[P]).some(o=>Math.abs(o.x+o.w/2-b.x-22)<30&&o.y+o.h>505)){b.on=true;beep(700,.2,'square');say('Botão acionado!');}
+    P.invuln=Math.max(0,P.invuln-dt);
+    if(P.y>640||C.acid.some(q=>P.x+28>q.x&&P.x+8<q.x+q.w&&P.y+P.h>538)){loseLife(true);return;}
+    const cx=P.x+18,cy=P.y+24;
+    for(const c of C.platelets)if(!c.collected&&Math.hypot(cx-c.x,cy-c.y)<42){c.collected=true;const big=c.type=='large';score+=big?50:25;beep(big?580:460,.07,'triangle');burst(c.x,c.y,'#ffd166');updateHUD();}
+    for(const h of C.hazards){if(h.dead||Math.abs(h.x-cx)>900)continue;
+      h.x+=h.dir*h.speed*dt;if(h.x<h.minX)h.dir=1;if(h.x+h.w>h.maxX)h.dir=-1;
+      h.y=h.k=='hop'?490-Math.abs(Math.sin(clock*3+h.minX))*90:h.k=='fly'?420+Math.sin(clock*2+h.minX)*60:490;
+      if(hit(P,h)){if(P.vy>80&&P.y+P.h<h.y+22){h.dead=true;P.vy=-430;score+=75;burst(h.x+20,h.y,'#ff5c8a','SPLAT!');updateHUD();}
+        else if(!P.invuln){loseLife();return;}}}
+    const B=C.boss;
+    if(B.hp>0&&cx>B.start){
+      B.hit=Math.max(0,B.hit-dt);B.cool-=dt;
+      B.x=Math.max(B.start,Math.min(B.end-B.w,B.x+Math.sign(cx-B.x-55)*(35+C.hp*9)*dt));
+      B.vy+=900*dt;B.y=Math.min(415,B.y+B.vy*dt);
+      if(B.cool<0){B.cool=3.2-C.hp*.3;if(B.y==415&&C.hp>3)B.vy=-330;B.shots.push({x:B.x+55,y:480,w:22,h:22,v:Math.sign(cx-B.x-55)*230,l:3});beep(130,.2,'square');}
+      if(hit(P,B)){if(P.vy>80&&P.y+P.h<B.y+45){P.vy=-560;P.vx=(cx<B.x+55?-1:1)*260;if(!B.hit){B.hp--;B.hit=.8;beep(200,.2,'square');burst(cx,B.y,'#fff','POW!');
+          if(!B.hp){score+=500;B.shots=[];say('Chefão derrotado! Corra até a bandeira.');updateHUD();}}}
+        else if(!P.invuln&&!B.hit){loseLife();return;}}
     }
-    if(P.onGround&&!was){P.squash=.18;}
-    P.squash=Math.max(0,(P.squash||0)-dt); P.invuln=Math.max(0,P.invuln-dt);
-    if(P.y>760){loseLife();return;}
-    const cx=P.x+18, cy=P.y+24;
-    for(const pl of C.platelets){ if(pl.collected||Math.hypot(cx-pl.x,cy-pl.y)>40)continue;
-      pl.collected=true; const big=pl.type==='large';
-      score+=big?50:25; collectedSizes.push(big?9.5:6); beep(big?580:460,.09,'triangle');
-      burst(pl.x,pl.y,big?'#ffc857':'#43f5ae',big?'+50':'+25'); updateHUD();
-    }
-    for(const h of C.hazards){ if(h.dead)continue;
-      h.mad=Math.abs(cx-h.x-18)<190&&Math.abs(cy-h.y)<110;
-      h.x+=h.dir*h.speed*(h.mad?1.35:1)*dt;
-      if(h.x<h.minX){h.dir=1;} if(h.x+h.w>h.maxX){h.dir=-1;}
-      if(P.x+P.w>h.x+4&&P.x<h.x+h.w-4&&P.y+P.h>h.y&&P.y<h.y+h.h){
-        if(P.vy>100&&P.y+P.h<h.y+20){h.dead=true;P.vy=-430;score+=75;beep(220,.12,'square');burst(h.x+18,h.y,'#ff5c8a','SPLAT! +75');updateHUD();}
-        else if(P.invuln<=0){loseLife();return;}
-      }
-    }
-    const q=C.quiz; if(!q.answered&&Math.hypot(cx-q.x,cy-q.y)<38)openQuiz(q);
-    if(Math.abs(cx-C.goalX)<38&&Math.abs(cy-C.goalY-30)<60){
-      const all=C.platelets.every(p=>p.collected), n=1+(all?1:0)+(hurt?0:1);
-      stars+=n; score+=100*n; beep(720,.2);
-      if(stageIdx<stages.length-1){loadStage(stageIdx+1);say('Fase concluída: '+'⭐'.repeat(n));}
-      else finishGame();
-    }
+    for(const o of B.shots){o.x+=o.v*dt;o.l-=dt;if(!P.invuln&&hit(P,o)){o.l=0;loseLife();return;}}
+    B.shots=B.shots.filter(o=>o.l>0);
+    for(const d of C.doors)if(d.quiz&&!d.quiz.answered&&P.x+P.w>d.x-8&&P.x<d.x){P.x=d.x-P.w-10;P.vx=0;openQuiz(d.quiz);return;}
+    for(const d of C.doors)if(d.quiz&&d.quiz.answered&&P.x>d.x+40&&check.x<d.x){check={x:d.x+60,y:430};say('Ponto de controle salvo!');}
+    if(cx>C.goalX-30&&B.hp<=0){const n=1+(C.platelets.filter(c=>c.collected).length>=C.platelets.length*.8?1:0)+(hurt?0:1);stars+=n;score+=100*n;
+      if(stageIdx<stages.length-1){loadStage(stageIdx+1);}else finishGame();}
   }
-
-  function loseLife() {
-    lives--; hurt=true; beep(160,.25,'sawtooth');
-    if(lives<=0){lives=3;rewind();loadStage(stageIdx);say('Sem vidas! A fase recomeçou.');}
-    else{Object.assign(player,{x:safe.x,y:safe.y,vx:0,vy:0});say('Ai! A toxina levou a melhor. Tente de novo!');}
-    player.invuln=2; updateHUD();
+  function loseLife(fell){
+    lives--;hurt=true;beep(160,.25,'sawtooth');const C=currentStage;C.boss.shots=[];
+    let to=fell?safe:null;
+    if(lives<=0){lives=3;to=check;say('Voltando ao ponto de controle!');}
+    if(to)Object.assign(player,{x:to.x,y:to.y,vx:0,vy:0,ground:null});else{player.vy=-300;player.vx=-player.facing*220;}
+    player.invuln=2;updateHUD();
   }
-
-  const oval=(x,y,rx,ry,c,r=0)=>{ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,y,rx,ry,r,0,7);ctx.fill();};
-  const poly=(c,...p)=>{ctx.fillStyle=c;ctx.beginPath();p.forEach((v,i)=>i?ctx.lineTo(...v):ctx.moveTo(...v));ctx.fill();};
-  const ball=(x,y,r,a,b)=>{const g=ctx.createRadialGradient(x-r*.4,y-r*.4,1,x,y,r*1.3);g.addColorStop(0,a);g.addColorStop(1,b);return g;};
+  const oval=(x,y,rx,ry,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,7);ctx.fill();};
+  const box=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h);};
+  const text=(t,x,y,n,c='#fff')=>{ctx.font=`900 ${n}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=c;ctx.fillText(t,x,y);};
+  function monster(x,y,r,c,mad,wings){
+    if(wings){const f=Math.sin(clock*18)*6;oval(x-r,y-8+f,r*.8,r*.35,'#dff6ffaa');oval(x+r,y-8+f,r*.8,r*.35,'#dff6ffaa');}
+    for(let k=0;k<10;k++){const n=k*.628+clock;oval(x+Math.cos(n)*r,y+Math.sin(n)*r,r*.2,r*.2,c);}
+    oval(x,y,r,r,c);oval(x-r*.35,y-r*.2,r*.28,r*.32,'#fff');oval(x+r*.35,y-r*.2,r*.28,r*.32,'#fff');
+    oval(x-r*.3,y-r*.15,r*.12,r*.12,mad?'#e00':'#111');oval(x+r*.3,y-r*.15,r*.12,r*.12,mad?'#e00':'#111');
+    ctx.strokeStyle='#180018';ctx.lineWidth=r*.14;ctx.beginPath();ctx.moveTo(x-r*.7,y-r*.7);ctx.lineTo(x-r*.1,y-r*.4);ctx.moveTo(x+r*.7,y-r*.7);ctx.lineTo(x+r*.1,y-r*.4);ctx.stroke();
+    oval(x,y+r*.45,r*.55,r*.3,'#2a0014');for(let k=-2;k<2;k++)box(x+k*r*.24+2,y+r*.2,r*.15,r*.2,'#fff');
+  }
   let lastDraw=0;
-  function draw() {
-    const w=innerWidth,h=innerHeight,C=currentStage,st=C||stages[0],t=performance.now()/1000;
-    const fdt=Math.min(.05,t-lastDraw);lastDraw=t;
-    const bg=ctx.createLinearGradient(0,0,0,h);bg.addColorStop(0,st.bg1);bg.addColorStop(1,st.bg2);ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
-    for(let i=7;i>0;i--){ctx.strokeStyle=`rgba(255,120,160,${.03+i*.008})`;ctx.lineWidth=18;ctx.beginPath();ctx.ellipse(w/2-(camX*.03)%40,h*.42,i*w*.13,i*h*.085,0,0,7);ctx.stroke();}
-    for(let i=0;i<22;i++){const d=i%3+1,x=((i*173-camX*d*.12+t*d*9)%(w+120)+w+120)%(w+120)-60,y=(i*89)%h+Math.sin(t+i)*10;
-      ctx.globalAlpha=.12*d;oval(x,y,12*d,8*d,ball(x,y,12*d,'#ff8a9e','#8c1c3c'),i);oval(x,y,5*d,3*d,'#7a1533',i);}
-    ctx.globalAlpha=1; if(!C)return;
-    const tc=document.querySelector('.touch-controls').getBoundingClientRect();
-    const land=w>h&&h<520, reserve=land?70:tc.height?h-tc.top+16:100, z=Math.max(.55,Math.min((h-reserve)/(land?335:380),w/360,2.1)), vw=w/z;
-    const G=player.x/(C.goalX-18),pc=Math.round(Math.max(0,Math.min(1,G))*100),pb=document.getElementById('prog');pb.children[0].style.width=pc+'%';pb.children[1].textContent=`Fase ${stageIdx+1}/${stages.length} · ${pc}%`;
-    const target=Math.max(0,Math.min(C.width-vw,player.x-vw*.4+player.facing*60));
-    camX+=(target-camX)*Math.min(1,fdt*7);
-    ctx.save();ctx.translate(-camX*z,h-reserve-520*z);ctx.scale(z,z);
-    for(const p of C.platforms){const {x,y,w:W}=p,H=p.h>50?600:p.h,m=p.m;
-      poly(m?'#a8641a':'#0d3552',[x+W,y],[x+W+14,y-10],[x+W+14,y+H-10],[x+W,y+H]);
-      const g=ctx.createLinearGradient(0,y,0,y+Math.min(H,140));g.addColorStop(0,m?'#ffb03a':'#2a93b5');g.addColorStop(1,m?'#a04d12':'#0f2c4a');
-      ctx.fillStyle=g;ctx.fillRect(x,y,W,H);
-      poly(m?'#ffe29a':'#9ff0ff',[x,y],[x+14,y-10],[x+W+14,y-10],[x+W,y]);
-      for(let k=x+22;k<x+W-12;k+=46)oval(k,y+19,7,5,'#ffffff2a');
-    }
-    for(const pl of C.platelets){if(pl.collected)continue;const r=pl.type==='large'?20:15,y=pl.y+Math.sin(t*4+pl.x)*4;
-      const big=pl.type==='large';oval(pl.x,y,r,r*.8,ball(pl.x,y,r,big?'#fff4b0':'#d5fff0',big?'#d9731c':'#0b9b78'));
-      oval(pl.x-4,y-1,2,3,'#123');oval(pl.x+4,y-1,2,3,'#123');ctx.strokeStyle='#123';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(pl.x,y+2,4,.3,2.8);ctx.stroke();}
-    const q=C.quiz;if(!q.answered){const y=q.y+Math.sin(t*5)*5;oval(q.x,y,23,23,ball(q.x,y,23,'#fff0a8','#f08a00'));ctx.fillStyle='#5a2a00';ctx.font='900 30px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('?',q.x,y+2);}
-    for(const e of C.hazards){if(e.dead)continue;ctx.save();ctx.translate(e.x+18,e.y+8+Math.sin(t*9+e.x)*2);
-      const s=e.mad?1.35:1.15;oval(0,22,22,5,'#0006');ctx.scale(s,s);
-      for(let k=0;k<10;k++){const n=k*.628+t*(e.mad?3:1),c=Math.cos(n),v=Math.sin(n);poly('#d6f23c',[c*30,v*30],[-v*6+c*17,c*6+v*17],[v*6+c*17,-c*6+v*17]);}
-      oval(0,0,22,21,ball(0,0,22,e.mad?'#ff8a5c':'#c58bff',e.mad?'#8a0f1f':'#3d1470'));
-      oval(-8,-5,7,8,'#fff');oval(8,-4,5,6,'#fff');oval(-7+e.dir*2,-4,3,3,e.mad?'#e00':'#111');oval(8+e.dir*2,-3,2,2,e.mad?'#e00':'#111');
-      poly('#180018',[-17,-17],[-1,-9],[-2,-6]);poly('#180018',[17,-16],[1,-9],[2,-6]);
-      oval(0,10,12,e.mad?8:5,'#2a0014');for(let k=-9;k<8;k+=6)poly('#fff',[k,5],[k+5,5],[k+2.5,11]);
-      oval(7,17+(t*12)%6,2,3,'#b8ff5a');ctx.restore();}
-    const gx=C.goalX,gy=C.goalY+35;for(let i=4;i>0;i--)oval(gx,gy,i*9,i*13,`hsla(${190+i*22},95%,${75-i*7}%,.55)`,Math.sin(t*2+i)*.3);
-    ctx.font='30px sans-serif';ctx.textAlign='center';ctx.fillText('🏁',gx,gy);
-    const P=player,run=P.onGround&&Math.abs(P.vx)>25,sw=run?Math.sin(P.anim):0,sq=(P.squash||0)*1.1,air=P.onGround?0:Math.max(-.18,Math.min(.18,-P.vy/2600));
-    ctx.save();ctx.translate(P.x+18,P.y+48);if(P.onGround)oval(0,1,20,5,'#0006');
-    ctx.globalAlpha=P.invuln>0&&Math.floor(P.invuln*12)%2?.4:1;
-    ctx.scale(1.3*P.facing*(1+sq-air),1.3*(1-sq+air));ctx.rotate(run?.08:0);
-    const limb=(x,y,a,len,c,foot)=>{ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.strokeStyle=c;ctx.lineWidth=7;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,len);ctx.stroke();oval(foot?3:0,len,foot?8:4,4,foot?'#ff9f1c':'#ffd2ad');ctx.restore();};
-    const j=P.onGround?0:.6;
-    limb(-6,-14,sw*.8+j,11,'#16344f',true);limb(-10,-28,-sw-j*3,11,'#9cc4dd');
-    oval(-13,-23,7,11,'#f4a340');oval(0,-22,13,13,ball(0,-22,13,'#fff','#8fb9d6'));
-    limb(6,-14,-sw*.8-j,11,'#1d4568',true);
-    const hy=-43+(run?Math.abs(sw)*-2:Math.sin(t*3));
-    oval(0,hy,17,16,ball(0,hy,17,'#ffe0c2','#eaa679'));
-    oval(-2,hy-10,18,9,ball(-2,hy-10,18,'#8eeaff','#0a5c8c'));
-    const blink=t%3<.12?1:5;oval(4,hy,4.5,blink,'#fff');oval(13,hy,3.5,blink*.8,'#fff');oval(5,hy,2,Math.min(2,blink),'#123');oval(13.5,hy,1.6,Math.min(2,blink),'#123');
-    oval(8,hy+8,4,P.onGround?2:4,'#7a2135');limb(9,-28,sw+j*-4,11,'#e8f6ff');
-    ctx.restore();
-    fx=fx.filter(f=>(f.l-=fdt)>0);for(const f of fx){f.x+=f.vx*fdt;f.y+=f.vy*fdt;if(f.t){ctx.font='900 18px sans-serif';ctx.fillStyle=f.c;ctx.fillText(f.t,f.x,f.y);}else{f.vy+=600*fdt;oval(f.x,f.y,3,3,f.c);}}
+  function draw(){
+    const w=innerWidth,h=innerHeight,C=currentStage,st=C||stages[0],t=performance.now()/1000,fdt=Math.min(.05,t-lastDraw);lastDraw=t;
+    const g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,st.bg1);g.addColorStop(1,st.bg2);box(0,0,w,h,g);
+    const loop=(i,gap,v)=>((i*gap-camX*v)%(w+200)+w+200)%(w+200)-100;
+    if(st.water){for(let i=0;i<5;i++){const x=loop(i,260,.1);ctx.fillStyle='#ffffff12';ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x+60,0);ctx.lineTo(x-70,h);ctx.lineTo(x-190,h);ctx.fill();}
+      for(let i=0;i<14;i++){const x=loop(i,90,.4);for(let k=0;k<7;k++)oval(x+Math.sin(t*2+k*.7+i)*8,h-k*22,9,16,'#0d7a5a99');}
+      for(let i=0;i<30;i++)oval(loop(i,71,.2),h-(t*(30+i%5*9)+i*97)%h,3+i%4,3+i%4,'#ffffff55');}
+    else if(st.hp==5){for(let i=0;i<10;i++){const x=loop(i,170,.15);box(x,h*.12,90,h*.3,'#7fe7ff18');box(x+43,h*.12,4,h*.3,'#0a0a20');oval(x+40,h*.66,26,26,'#b56bff33');box(x+31,h*.5,18,30,'#b56bff33');text('♥',x+125,h*.3,34+Math.sin(t*5)*6,'#ff4d7d55');}}
+    else for(let i=0;i<24;i++){const x=loop(i,97,.12+i%3*.08),y=(i*89)%h+Math.sin(t+i)*10;oval(x,y,26,18,'#ff5c7d33');oval(x,y,11,7,'#5a0f2440');}
+    if(!C)return;
+    const tc=document.querySelector('.touch-controls').getBoundingClientRect(),land=w>h&&h<520;
+    const reserve=land?70:tc.height?h-tc.top+16:100,z=Math.max(.55,Math.min((h-reserve)/(land?345:400),w/360,2)),vw=w/z;
+    const pc=Math.round(Math.max(0,Math.min(1,player.x/(C.goalX-30)))*100),pb=document.getElementById('prog');pb.children[0].style.width=pc+'%';pb.children[1].textContent=`Fase ${stageIdx+1}/${stages.length} · ${pc}%`;
+    camX+=(Math.max(0,Math.min(C.width-vw,player.x-vw*.4+player.facing*50))-camX)*Math.min(1,fdt*7);
+    camY+=(Math.min(0,player.y-350)-camY)*Math.min(1,fdt*5);
+    ctx.save();ctx.translate(-camX*z,h-reserve-(520+camY)*z);ctx.scale(z,z);
+    const see=(x,n=0)=>x+n>camX-100&&x<camX+vw+100;
+    for(const q of C.acid)if(see(q.x,q.w)){box(q.x,540,q.w,400,'#62d81f');for(let x=q.x+12;x<q.x+q.w;x+=34)oval(x,540+Math.sin(t*4+x)*4,18,7+Math.sin(t*3+x)*3,'#b6ff3a');}
+    for(const p of C.platforms){if(!see(p.x,p.w)||p.boss&&open(p)||p.btn&&open(p)||p.quiz&&open(p))continue;
+      if(p.bridge){if(p.bridge.on)for(let x=p.x;x<p.x+p.w;x+=35)box(x,520,32,18,'#c98a3d');continue;}
+      const door=p.quiz||p.btn||p.boss,c=door?'#7b4dd8':p.lift?'#8d99ae':p.m?'#e58a1f':C.water?'#2a9d8f':C.hp==5?'#4d5b9e':'#b8385c';
+      box(p.x,p.y,p.w,p.h>50&&!door?600:p.h,c);box(p.x,p.y,p.w,9,'#ffffff66');box(p.x+p.w-8,p.y,8,p.h>50?600:p.h,'#0004');
+      if(p.lift)text('▲▲',p.x+65,p.y+17,16);
+      if(door){text(p.quiz?'❓':p.boss?'👑':'🔒',p.x+20,430,30);for(let y=-200;y<520;y+=60)box(p.x,y,40,5,'#0004');}}
+    for(const b of C.buttons){box(b.x-4,512,52,8,'#333');box(b.x+4,b.on?508:498,36,b.on?5:15,b.on?'#2ed573':'#ff3b3b');}
+    for(const c of C.crates){box(c.x,c.y,c.w,c.h,'#b97a35');ctx.strokeStyle='#5e3810';ctx.lineWidth=5;ctx.strokeRect(c.x+3,c.y+3,50,50);text('➜',c.x+28,c.y+28,28,'#fff3d6');}
+    for(const c of C.platelets)if(!c.collected&&see(c.x)){const r=c.type=='large'?18:14,y=c.y+Math.sin(t*4+c.x)*4;oval(c.x,y,r,r*.8,c.type=='large'?'#ffc857':'#43f5ae');oval(c.x-4,y-2,2,3,'#123');oval(c.x+4,y-2,2,3,'#123');}
+    for(const e of C.hazards)if(!e.dead&&see(e.x))monster(e.x+20,e.y+10,24,{germ:'#9b4dff',hop:'#3fae29',fly:'#ff7a2f'}[e.k],Math.abs(e.x-player.x)<180,e.k=='fly');
+    const B=C.boss;if(B.hp>0&&see(B.x,120)){ctx.globalAlpha=B.hit&&Math.floor(t*14)%2?.4:1;monster(B.x+55,B.y+52,54,['#c2185b','#00897b','#8e1b1b'][stageIdx],true);ctx.globalAlpha=1;
+      text('👑',B.x+55,B.y-18,36);box(B.x,B.y-48,110,9,'#000a');box(B.x,B.y-48,110*B.hp/B.max,9,'#ff3b5c');}
+    for(const o of B.shots)monster(o.x+11,o.y+11,11,'#d6f23c',true);
+    text('🏁',C.goalX,465,44);
+    const P=player,run=P.onGround&&Math.abs(P.vx)>25,step=run?Math.abs(Math.sin(P.anim)):0;
+    if(hero.complete&&hero.width){const H=92,W=H*hero.width/hero.height;ctx.save();ctx.translate(P.x+18,P.y+50-step*9);
+      ctx.scale(P.facing,1);ctx.rotate(run?.09+Math.sin(P.anim)*.07:C.water?.2:P.onGround?0:P.vy/4000);
+      const q=run?step*.06:Math.sin(t*3)*.025;ctx.scale(1+q,1-q);ctx.globalAlpha=P.invuln&&Math.floor(P.invuln*12)%2?.45:1;ctx.drawImage(hero,-W/2,-H,W,H);ctx.restore();}
+    fx=fx.filter(f=>(f.l-=fdt)>0);for(const f of fx){f.x+=f.vx*fdt;f.y+=f.vy*fdt;if(f.t)text(f.t,f.x,f.y,18,f.c);else{f.vy+=600*fdt;oval(f.x,f.y,3,3,f.c);}}
     ctx.restore();
   }
+  const rot=document.createElement('div');rot.id='rotate';rot.innerHTML='<p>📱↻<br>Vire o celular de lado<br><small>(desative o bloqueio de rotação)</small></p><button class="btn">Jogar em pé</button>';
+  document.body.append(rot);rot.querySelector('button').onclick=()=>document.body.classList.add('upright');
+  const go=window.startGame;window.startGame=async()=>{go();try{await document.documentElement.requestFullscreen();await screen.orientation.lock('landscape');}catch(e){}};
 
   requestAnimationFrame(loop);
 })();

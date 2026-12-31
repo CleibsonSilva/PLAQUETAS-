@@ -1,4 +1,4 @@
-# DESAFIO PDW — V0.5
+# DESAFIO PDW — V0.6
 Jogo educativo de plataforma sobre PDW e plaquetas.
 
 ## Publicação
