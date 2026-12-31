@@ -295,6 +295,13 @@ details{margin-top:12px;font-size:13px;line-height:1.5;color:#c5d9e9}
 canvas.hero{width:110px;height:121px;touch-action:auto;margin:auto;animation:none}.menu canvas.hero{width:84px;height:92px}#screen-panel .card{max-width:520px}#screen-panel p{margin:8px 0;line-height:1.5}.stars{font-size:34px}
 .btn.big{font-size:17px;padding:14px 20px;border:3px solid #fff;border-radius:99px;min-width:200px;color:#fff;text-shadow:0 2px 2px #0007}
 @media(orientation:landscape) and (max-height:520px){#screen-panel canvas.hero{display:none}#screen-panel .btn.big{min-width:0;padding:10px 14px;font-size:14px}}
+.acts{display:flex;gap:14px;align-items:flex-end}#btn-fire{display:none;border-radius:50%;background:linear-gradient(145deg,#ff8a5c,#c2185b)}
+.card.clean{background:#fff;border:0;color:#17233f;max-width:380px;padding:20px}.clean h2,.clean p{color:#17233f;text-shadow:none;margin:4px 0}.clean .stars{color:#ffb300;font-size:40px}.stars span{color:#dde1ea}
+.rep dl div{display:flex;justify-content:space-between;padding:8px 2px;border-bottom:1px solid #eceef4;font-size:14px}.rep dd{font-weight:800}
+.clean .btn.big.main{width:100%;background:#2563eb;box-shadow:none;border:0;text-shadow:none}.clean .btn.ghost{min-width:0;flex:1;background:#f0f2f7;color:#17233f;box-shadow:none;border:0;text-shadow:none;font-size:14px;padding:11px}
+.ach{display:grid;gap:8px;text-align:left}.ach div{display:flex;gap:12px;align-items:center;padding:10px;border-radius:14px;background:#ffffff10;opacity:.5}.ach div.on{opacity:1;border:1px solid #ffd166}.ach b{font-size:26px}.ach small{display:block}
+.trophy{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:40;background:#111c;border:2px solid #ffd166;border-radius:99px;padding:10px 18px;font-weight:800;white-space:nowrap}
+@media(orientation:landscape) and (max-height:520px){.card.clean{max-width:620px}.rep dl{display:grid;grid-template-columns:1fr 1fr;column-gap:18px}.clean .stars{font-size:30px}.clean .btn.big.main{width:auto}#btn-fire{width:66px;height:66px}}
 </style>
 </head>
 <body>
@@ -343,9 +350,9 @@ canvas.hero{width:110px;height:121px;touch-action:auto;margin:auto;animation:non
           <button class="btn btn-secondary" onclick="openRanking()">🏆 Ranking</button>
           <button class="btn btn-green" id="install-app" onclick="installApp()">📲 Instalar</button>
         </div>
-        <details><summary>Como jogar</summary>Empurre caixas até os botões, use elevadores e pontes, fuja do ácido, acerte as perguntas ❓ para abrir os portões e vença o chefão 👑 pulando nele. No computador: setas ou A/D e Espaço.</details>
+        <details><summary>Como jogar</summary>Empurre caixas até os botões, use elevadores e pontes, fuja do ácido, acerte as perguntas ❓ para abrir os portões e vença o chefão 👑. Na fase 3, atire com 💥 (teclas J ou X). No computador: setas ou A/D e Espaço.</details>
         <p class="install-note" id="install-help"></p>
-        <p class="install-note">Versão 0.7</p>
+        <p class="install-note">Versão 0.8</p>
       </div>
     </div>
   </div>
@@ -498,11 +505,17 @@ canvas.hero{width:110px;height:121px;touch-action:auto;margin:auto;animation:non
   let activeQuiz = null;
   let collectedSizes = [6, 6, 6]; // tracks sizes for live PDW calculation
 
+  const TROPHIES=[['start','Primeiros passos','Comece a missão','🥉'],['q1','Mente afiada','Acerte uma pergunta','🥉'],['q10','Enciclopédia viva','Acerte 10 perguntas','🥈'],['noerr','Nota dez','Termine uma fase sem errar','🥇'],['kill','Primeira defesa','Vença um inimigo','🥉'],['kill30','Exército imunológico','Vença 30 inimigos','🥈'],['item','Turbinado','Pegue um item especial','🥉'],['clog','Caminho livre','Desentupa uma artéria','🥉'],['boss0','Dieta equilibrada','Derrote o Rei Gordura','🥈'],['boss1','Sem bacon hoje','Derrote o Barão do Bacon','🥈'],['boss2','Coração a salvo','Derrote o Conde Colesterol','🥇'],['nodmg','Intocável','Termine uma fase sem dano','🥇'],['all','Colecionador','Pegue todas as plaquetas de uma fase','🥇'],['plat','Lenda do sangue','Libere todas as outras','🏆']];
+  let ACH={u:{},q:0,k:0};try{ACH={...ACH,...JSON.parse(localStorage.getItem('pdw_ach'))};}catch(e){}
+  function ach(id){if(!ACH.u[id]){ACH.u[id]=1;const t=TROPHIES.find(t=>t[0]==id),d=document.createElement('div');d.className='trophy';d.textContent=t[3]+' Conquista: '+t[1];document.body.append(d);setTimeout(()=>d.remove(),3000);
+      if(Object.keys(ACH.u).length==TROPHIES.length-1)ach('plat');}
+    try{localStorage.setItem('pdw_ach',JSON.stringify(ACH));}catch(e){}}
+
   // Fases: cada letra é um trecho
   const stages=[
-    {name:'Vaso Sanguíneo',bg1:'#7a1838',bg2:'#1f0712',hp:3,boss:'Rei Gordura',seq:'ffmfbfqfecfufmqfbfefsqf'},
-    {name:'Mergulho no Sangue',bg1:'#a51d33',bg2:'#33030c',hp:4,water:true,boss:'Barão do Bacon',seq:'fPfCfJqPCfJuPfJqCPJCfqPJ'},
-    {name:'Coração',bg1:'#32205e',bg2:'#0a0a20',hp:5,boss:'Conde Colesterol',seq:'fefmfcqfsfbufefqfcmfsbqf'}];
+    {name:'Vaso Sanguíneo',bg1:'#7a1838',bg2:'#1f0712',hp:3,boss:'Rei Gordura',seq:'ffmfbfqfecfufmqfbfqfefsqf'},
+    {name:'Mergulho no Sangue',bg1:'#a51d33',bg2:'#33030c',hp:4,water:true,boss:'Barão do Bacon',seq:'fPfCfJqPCfJuPfJqCPqJCfqPJ'},
+    {name:'Coração',bg1:'#32205e',bg2:'#0a0a20',hp:5,boss:'Conde Colesterol',shoot:true,bhp:25,seq:'gSgWqTgASqgWuTAqSWTgqST'}];
   const BANK=[
   ['Quantas cavidades tem o coração humano?','Quatro','Duas','Três','São dois átrios e dois ventrículos.'],
   ['Qual vaso leva o sangue do coração para o corpo?','Artéria','Veia','Vaso linfático','As artérias saem do coração.'],
@@ -518,6 +531,7 @@ canvas.hero{width:110px;height:121px;touch-action:auto;margin:auto;animation:non
   ['Qual é o principal componente do plasma?','Água','Gordura','Ferro','O plasma é formado por cerca de 90% de água.'],
   ['A artéria pulmonar transporta sangue:','Pobre em oxigênio','Rico em oxigênio','Sem hemácias','Ela leva o sangue do ventrículo direito aos pulmões.'],
   ['Onde as células do sangue são produzidas no adulto?','Medula óssea','Coração','Fígado','A medula óssea vermelha produz as células do sangue.']];
+  BANK.push(...[['Quantos átrios tem o coração humano?', 'Dois', 'Um', 'Quatro', 'São o átrio direito e o esquerdo.'], ['Como se chama a contração do coração?', 'Sístole', 'Diástole', 'Digestão', 'Na sístole o sangue é bombeado.'], ['Como se chama o relaxamento do coração?', 'Diástole', 'Sístole', 'Apneia', 'Na diástole as cavidades se enchem.'], ['Qual proteína das hemácias transporta oxigênio?', 'Hemoglobina', 'Insulina', 'Queratina', 'Ela contém ferro.'], ['As veias pulmonares levam sangue:', 'Rico em oxigênio ao átrio esquerdo', 'Pobre em oxigênio aos pulmões', 'Rico em gordura ao fígado', 'Elas voltam dos pulmões.'], ['Qual lado do coração envia sangue aos pulmões?', 'Direito', 'Esquerdo', 'Nenhum', 'O ventrículo direito faz a pequena circulação.'], ['Qual hábito ajuda a proteger o coração?', 'Praticar atividade física', 'Fumar', 'Comer muita fritura', 'Exercício melhora a circulação.'], ['O acúmulo de placas de gordura nas artérias chama-se:', 'Aterosclerose', 'Anemia', 'Miopia', 'As placas estreitam a artéria.'], ['Qual vaso tem a parede mais fina?', 'Capilar', 'Artéria', 'Veia cava', 'Isso facilita as trocas.'], ['Que veias chegam ao átrio direito?', 'Veias cavas', 'Veias pulmonares', 'Artérias coronárias', 'Elas trazem o sangue do corpo.']]);
   let deck=[];
   const mix=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
   function ask(){if(!deck.length)deck=mix([...BANK]);const [q,a,b,c,why]=deck.pop(),o=mix([a,b,c]);
@@ -559,16 +573,22 @@ canvas.hero{width:110px;height:121px;touch-action:auto;margin:auto;animation:non
   }
 
   function build(t){
-    const C={...t,platforms:[],platelets:[],hazards:[],acid:[],buttons:[],crates:[],doors:[],flows:[],blocks:[],items:[]};let x=0,n=0,gap=0;
+    const C={...t,platforms:[],platelets:[],hazards:[],acid:[],buttons:[],crates:[],doors:[],flows:[],blocks:[],items:[],spikes:[],targets:[],ammo:[],bad:[]};let x=0,n=0,gap=0;
     const pf=(a,y,w,o)=>{const p={x:a,y,w,h:y>=520?120:30,bx:a,by:y,...o};C.platforms.push(p);return p;};
     const coin=(a,y,n)=>{for(let i=0;i<n;i++)C.platelets.push({x:a+i*55,y,type:i%3==2?'large':'normal'});};
     const foe=(a,w)=>{const k=['germ','hop','fly'][C.hazards.length%3];C.hazards.push({k:t.water?'fly':k,x:a+w/2,y:492,w:40,h:30,minX:a,maxX:a+w,dir:1,speed:70+t.hp*12});};
     const door=(a,o)=>{const d=pf(a,-600,40,{wall:true,...o});d.h=1120;C.doors.push(d);return d;};
     [...t.seq].forEach((c,i)=>{
-      if(c=='f'){pf(x,520,560);pf(x+200,410,150);coin(x+220,370,3);coin(x+40,470,2);if(i)foe(x+260,260);if(n++%2==0)C.blocks.push({x:x+120,y:390,w:40,h:40,k:n%4==1?'star':'mag'});x+=560;}
+      if(c=='f'){pf(x,520,560);pf(x+200,410,150);coin(x+220,370,3);coin(x+40,470,2);if(i)foe(x+260,260);if(n++==1)C.blocks.push({x:x+120,y:390,w:40,h:40,k:t.water?'mag':'star'});x+=560;}
       if(c=='P'){pf(x,520,720);[200,500].forEach(d=>{const m=gap++%2?400:240;pf(x+d,-400,70,{wall:true}).h=m-80+400;pf(x+d,m+80,70,{wall:true}).h=600;coin(x+d+10,m,2);});x+=720;}
-      if(c=='C'){pf(x,520,700);const up=gap++%2;C.flows.push({x:x+150,w:400,vx:-70,vy:up?-130:110});coin(x+200,up?430:200,6);x+=700;}
+      if(c=='C'){pf(x,520,700);const up=gap++%2;C.flows.push({x:x+150,w:400,vx:-70,vy:up?-150:120});C.spikes.push({x:x+190,y:up?60:488,w:320,h:32});coin(x+200,up?430:200,6);x+=700;}
       if(c=='J'){pf(x,520,700);[180,360,540].forEach((d,j)=>C.hazards.push({k:'jelly',x:x+d,y:300,w:40,h:40,minX:x+d,maxX:x+d+40,dir:1,speed:0,o:j*2}));coin(x+240,200,3);x+=700;}
+      const gun=(d,k,hp)=>C.hazards.push({k,x:x+d,y:490,w:40,h:30,minX:x+d-90,maxX:x+d+130,dir:-1,speed:k=='turret'?0:90,hp,cd:1,o:d});
+      if(c=='g'){pf(x,520,650);pf(x+260,410,140);gun(320,'germ',2);gun(480,'germ',2);coin(x+270,370,3);x+=650;}
+      if(c=='S'){pf(x,520,650);[180,330,480].forEach(d=>gun(d,'fly',1));coin(x+200,470,4);x+=650;}
+      if(c=='T'){pf(x,520,700);pf(x+170,440,60,{wall:true}).h=80;gun(450,'turret',3);gun(620,'turret',3);coin(x+250,470,3);x+=700;}
+      if(c=='W'){pf(x,520,600);door(x+300,{brk:{hp:6}});gun(480,'germ',2);x+=600;}
+      if(c=='A'){pf(x,520,700);const g={x:x+360,y:370,w:44,h:44};C.targets.push(g);door(x+520,{btn:g});gun(230,'fly',1);x+=700;}
       if(c=='u'){pf(x,520,600);door(x+300,{clog:{hp:8}});x+=600;}
       if(c=='m'){pf(x,520,120);C.acid.push({x:x+120,w:480});pf(x+170,460,110,{m:[60,0]});pf(x+420,420,110,{m:[0,55]});coin(x+200,360,4);pf(x+600,520,120);x+=720;}
       if(c=='s'){pf(x,520,100);C.acid.push({x:x+100,w:520});[150,300,450].forEach((d,n)=>{pf(x+d,n==1?400:460,90);coin(x+d+45,n==1?355:415,1);});pf(x+620,520,100);x+=720;}
@@ -578,10 +598,11 @@ canvas.hero{width:110px;height:121px;touch-action:auto;margin:auto;animation:non
       if(c=='q'){pf(x,520,500);door(x+300,{quiz:ask()});x+=500;}
     });
     pf(x,520,1100);pf(x+250,400,130);pf(x+650,400,130);
-    C.boss={x:x+700,y:415,w:110,h:105,hp:t.hp,max:t.hp,vy:0,cool:2,hit:0,name:t.boss,start:x+80,end:x+900,shots:[]};
+    C.boss={x:x+700,y:415,w:110,h:105,hp:t.bhp||t.hp,max:t.bhp||t.hp,vy:0,cool:2,hit:0,name:t.boss,start:x+80,end:x+900,shots:[]};
     door(x+920,{boss:C.boss});C.goalX=x+1030;C.goalY=430;C.width=x+1100;return C;
   }
-  function loadStage(idx){
+  let chances=3;
+  function loadStage(idx){chances=3;
     stageIdx=idx;currentStage=build(stages[idx]);
     Object.assign(player,{x:80,y:430,vx:0,vy:0,invuln:1,ground:null,onGround:false});camX=camY=0;
     Object.assign(player,{star:0,mag:0});stat={kill:0,dmg:0,time:0};snap={score,stars,sizes:[...collectedSizes],c:quizCorrect,t:quizTotal};safe={x:80,y:430};check=safe;hurt=false;
@@ -589,9 +610,10 @@ canvas.hero{width:110px;height:121px;touch-action:auto;margin:auto;animation:non
   }
   function rewind(){score=snap.score;stars=snap.stars;collectedSizes=[...snap.sizes];quizCorrect=snap.c;quizTotal=snap.t;}
   let stat,jumped=false,snap,safe,check,hurt,coyote=0,buffer=0,held=false,clock=0,camY=0,fx=[],toastT;
-  const intro=i=>['Derrote o Rei Gordura! Bata nos blocos ❓ para ganhar poderes.','Toque em PULAR para nadar. Desvie dos coágulos, correntes e toxinas.','O Conde Colesterol quer parar o coração. Impeça-o!'][i];
+  const intro=i=>['Derrote o Rei Gordura! Bata nos blocos ❓ para ganhar poderes.','Toque em PULAR para nadar. Desvie dos coágulos, correntes e toxinas.','Use os anticorpos 💥 para atirar em inimigos, alvos, paredes e no Conde!'][i];
   const toast=document.createElement('div');toast.id='toast';document.getElementById('game-wrapper').append(toast);
   function say(t){toast.textContent=t;toast.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>toast.style.opacity=0,3500);}
+  function kill(){stat.kill++;ACH.k++;ach('kill');if(ACH.k>=30)ach('kill30');}
   function burst(x,y,c,t){for(let i=0;i<10;i++)fx.push({x,y,vx:(Math.random()-.5)*240,vy:-Math.random()*220,l:.6,c});if(t)fx.push({x,y:y-20,vx:0,vy:-50,l:.9,c,t});}
   const flat=()=>matchMedia('(orientation:portrait) and (pointer:coarse)').matches&&!document.body.classList.contains('upright');
 
@@ -653,6 +675,8 @@ canvas.hero{width:110px;height:121px;touch-action:auto;margin:auto;animation:non
 
     qObj.opts.forEach((optText, i) => {
       const btn = document.createElement('button');
+      document.getElementById('quiz-title').textContent='❓ Chances de erro: '+'❤️'.repeat(chances);
+      document.getElementById('btn-quiz-continue').textContent='Continuar ▶';
       btn.className = 'quiz-opt';
       btn.textContent = optText;
       btn.onclick = () => {
@@ -661,6 +685,7 @@ canvas.hero{width:110px;height:121px;touch-action:auto;margin:auto;animation:non
         if (i === qObj.correct) {
           qObj.answered = true;
           quizCorrect++;
+          ACH.q++;ach('q1');if(ACH.q>=10)ach('q10');
           
           score += 200;
           beep(660, 0.12, 'triangle'); setTimeout(() => beep(880, 0.18, 'triangle'), 100);
@@ -670,7 +695,10 @@ canvas.hero{width:110px;height:121px;touch-action:auto;margin:auto;animation:non
           updateHUD();
         } else {
           beep(200, 0.2, 'sawtooth');
-          fb.textContent = '❌ ' + qObj.errMsg + ' Tente novamente!';
+          chances--;btn.disabled=true;btn.style.opacity=.35;
+          document.getElementById('quiz-title').textContent='❓ Chances de erro: '+('❤️'.repeat(chances)||'0');
+          fb.textContent = '❌ ' + qObj.errMsg + (chances?' Tente outra alternativa.':' Acabaram as chances: a fase vai recomeçar.');
+          if(!chances){optsDiv.querySelectorAll('button').forEach(b=>b.disabled=true);const c=document.getElementById('btn-quiz-continue');c.textContent='↺ Recomeçar fase';c.classList.remove('hidden');}
           fb.className = 'quiz-feedback err';
         }
       };
@@ -680,6 +708,7 @@ canvas.hero{width:110px;height:121px;touch-action:auto;margin:auto;animation:non
   }
 
   window.closeQuiz = function() {
+    if(!chances){rewind();lives=3;loadStage(stageIdx);}
     document.getElementById('screen-quiz').classList.add('hidden');
     state = 'play';
   };
@@ -743,6 +772,9 @@ canvas.hero{width:110px;height:121px;touch-action:auto;margin:auto;animation:non
   function applyControl(){pad.style.display=analog?'none':'flex';joy.style.display=analog?'block':'none';keys.axis=0;document.querySelectorAll('.ctl').forEach(b=>b.textContent=analog?'🕹️ Analógico':'◀▶ Botões');}
   window.toggleControl=()=>{analog=!analog;localStorage.setItem('pdw_ctl',analog?'joy':'btn');applyControl();};
   applyControl();
+  const jb=document.getElementById('btn-jump'),act=document.createElement('div'),fire=document.createElement('button');act.className='acts';fire.id='btn-fire';fire.className='ctrl-btn';fire.textContent='💥';fire.setAttribute('aria-label','Atirar');jb.before(act);act.append(fire,jb);
+  bindTouch('btn-fire','fire');
+  addEventListener('keydown',e=>{if(['KeyJ','KeyX','KeyK'].includes(e.code))keys.fire=true;});addEventListener('keyup',e=>{if(['KeyJ','KeyX','KeyK'].includes(e.code))keys.fire=false;});
   window.goLandscape=async()=>{try{await document.documentElement.requestFullscreen();await screen.orientation.lock('landscape');}catch(e){alert('Desative o bloqueio de rotação do aparelho e vire o celular de lado.');}};
   document.getElementById('hud-pdw-val').parentElement.style.display='none';
   document.getElementById('vic-pdw').parentElement.style.display='none';
@@ -800,7 +832,7 @@ canvas.hero{width:110px;height:121px;touch-action:auto;margin:auto;animation:non
   }
 
   const hit=(a,b)=>a.x+a.w>b.x&&a.x<b.x+b.w&&a.y+a.h>b.y&&a.y<b.y+b.h;
-  const open=p=>p.bridge?!p.bridge.on:p.btn?p.btn.on:p.quiz?p.quiz.answered:p.clog?p.clog.hp<=0:p.boss?p.boss.hp<=0:false;
+  const open=p=>p.bridge?!p.bridge.on:p.btn?p.btn.on:p.quiz?p.quiz.answered:p.clog?p.clog.hp<=0:p.brk?p.brk.hp<=0:p.boss?p.boss.hp<=0:false;
   function update(dt){
     if(flat())return; clock+=dt; const P=player,C=currentStage,wet=C.water;
     const solids=C.platforms.filter(p=>!open(p));
@@ -812,47 +844,62 @@ canvas.hero{width:110px;height:121px;touch-action:auto;margin:auto;animation:non
     const dir=keys.axis||(keys.right?1:0)-(keys.left?1:0),a=(wet?900:P.onGround?2400:1500)*dt;
     P.vx+=Math.max(-a,Math.min(a,dir*(wet?220:285)*(P.star?1.35:1)-P.vx));if(dir)P.facing=Math.sign(dir);
     P.anim+=Math.abs(P.vx)*dt*.055;
-    coyote=P.onGround?.11:coyote-dt;buffer=keys.jump&&!held?.13:buffer-dt;
+    coyote=P.onGround?.16:coyote-dt;buffer=keys.jump&&!held?.18:buffer-dt;
     jumped=keys.jump&&!held;
-    if(buffer>0&&(coyote>0||wet)){P.vy=wet?-290:-640;coyote=buffer=0;P.ground=null;beep(wet?250:340);}
-    if(!wet&&!keys.jump&&held&&P.vy<-240)P.vy=-240;
+    if(buffer>0&&(coyote>0||wet)){P.vy=wet?-300:-700;coyote=buffer=0;P.ground=null;beep(wet?250:340);}
+    if(!wet&&!keys.jump&&held&&P.vy<-430)P.vy=-430;
     held=keys.jump;
-    P.vy=Math.min(wet?170:900,P.vy+(wet?480:1350)*dt);
+    P.vy=Math.min(wet?170:900,P.vy+(wet?480:Math.abs(P.vy)<90?900:P.vy>0?1600:1400)*dt);
     const fl=C.flows.find(f=>P.x>f.x&&P.x<f.x+f.w);P.x=Math.max(0,Math.min(C.width-P.w,P.x+(P.vx+(fl?fl.vx:0))*dt));if(fl)P.y+=fl.vy*dt;
     for(const p of solids)if(p.wall&&hit(P,p)&&P.y+P.h>p.y+10){P.x=P.x+18<p.x+p.w/2?p.x-P.w:p.x+p.w;P.vx=0;}
     for(const c of C.crates)if(hit(P,c)&&P.y+P.h>c.y+12){const r=P.x+18<c.x+28;c.x=Math.max(c.min,Math.min(c.b.x-10,r?P.x+P.w:P.x-c.w));P.x=r?c.x-P.w:c.x+c.w;}
     const foot=P.y+P.h;P.y=Math.max(wet?60:-200,P.y+P.vy*dt);
     for(const p of solids)if(p.wall&&P.vy<0&&hit(P,p)&&P.y>p.y+p.h-20){P.y=p.y+p.h;P.vy=0;}P.onGround=false;P.ground=null;
-    for(const p of [...solids,...C.crates])if(P.vy>=0&&P.x+P.w>p.x&&P.x<p.x+p.w&&foot<=p.y+8&&P.y+P.h>=p.y){
+    for(const p of [...solids,...C.crates])if(P.vy>=0&&P.x+P.w>p.x-10&&P.x<p.x+p.w+10&&foot<=p.y+20&&P.y+P.h>=p.y){
       P.y=p.y-P.h;P.vy=0;P.onGround=true;P.ground=p;
-      if(p.y==520&&!p.bridge&&P.x>p.x+20&&P.x+60<p.x+p.w&&!C.acid.some(q=>P.x+70>q.x&&P.x-40<q.x+q.w))safe={x:P.x,y:P.y};}
+      if(p.y==520&&!p.bridge&&P.x>p.x+20&&P.x+60<p.x+p.w&&![...C.acid,...C.flows].some(q=>P.x+70>q.x&&P.x-40<q.x+q.w))safe={x:P.x,y:P.y};}
     for(const b of C.buttons)if(!b.on&&(b.crate?C.crates:[P]).some(o=>Math.abs(o.x+o.w/2-b.x-22)<30&&o.y+o.h>505)){b.on=true;beep(700,.2,'square');say('Botão acionado!');}
     P.invuln=Math.max(0,P.invuln-dt);
     if(P.y>640||C.acid.some(q=>P.x+28>q.x&&P.x+8<q.x+q.w&&P.y+P.h>538)){loseLife(true);return;}
     const cx=P.x+18,cy=P.y+24;
     for(const b of C.blocks)if(!b.used&&P.vy<0&&hit(P,b)){b.used=true;P.vy=60;C.items.push({x:b.x+5,y:b.y-34,w:30,h:30,vx:80,vy:-260,k:b.k,l:9});beep(900,.15,'triangle');}
     for(const o of C.items){o.l-=dt;o.vy+=700*dt;o.x+=o.vx*dt;o.y+=o.vy*dt;if(o.y>490){o.y=490;o.vy=-330;}
-      if(hit(P,o)){o.l=0;if(o.k=='star'){P.star=8;say('⭐ SUPER IMUNIDADE! Atropele as toxinas!');}else{P.mag=10;say('🧲 Ímã de plaquetas!');}beep(1000,.3,'triangle');}}
+      if(hit(P,o)){o.l=0;ach('item');if(o.k=='star'){P.star=8;say('⭐ SUPER IMUNIDADE! Atropele as toxinas!');}else{P.mag=10;say('🧲 Ímã de plaquetas!');}beep(1000,.3,'triangle');}}
     C.items=C.items.filter(o=>o.l>0);
     if(P.star)P.invuln=Math.max(P.invuln,.1);
     if(P.mag)for(const c of C.platelets)if(!c.collected&&Math.hypot(cx-c.x,cy-c.y)<220){c.x+=(cx-c.x)*dt*6;c.y+=(cy-c.y)*dt*6;}
     for(const d of C.doors)if(d.clog&&d.clog.hp>0&&P.x+P.w>d.x-14&&P.x<d.x){
-      if(!d.clog.seen){d.clog.seen=1;say('Artéria entupida! Toque em PULAR perto da placa 8 vezes.');}
-      if(jumped){d.clog.hp--;score+=10;beep(180+(8-d.clog.hp)*60,.1,'square');burst(d.x,cy,'#ffd23f','PLOFT!');if(!d.clog.hp){score+=200;say('Artéria desentupida! O sangue voltou a fluir. +200');}updateHUD();}}
+      if(!d.clog.seen){d.clog.seen=1;say(C.shoot?'Artéria entupida! Atire na placa.':'Artéria entupida! Toque em PULAR perto da placa 8 vezes.');}
+      if(jumped&&!C.shoot){d.clog.hp--;score+=10;beep(180+(8-d.clog.hp)*60,.1,'square');burst(d.x,cy,'#ffd23f','PLOFT!');if(!d.clog.hp){ach('clog');score+=200;say('Artéria desentupida! O sangue voltou a fluir. +200');}updateHUD();}}
     for(const c of C.platelets)if(!c.collected&&Math.hypot(cx-c.x,cy-c.y)<42){c.collected=true;const big=c.type=='large';score+=big?50:25;beep(big?580:460,.07,'triangle');burst(c.x,c.y,'#ffd166');updateHUD();}
     for(const h of C.hazards){if(h.dead||Math.abs(h.x-cx)>900)continue;
       h.x+=h.dir*h.speed*dt;if(h.x<h.minX)h.dir=1;if(h.x+h.w>h.maxX)h.dir=-1;
       h.y=h.k=='jelly'?310+Math.sin(clock*1.6+h.o)*150:h.k=='hop'?490-Math.abs(Math.sin(clock*3+h.minX))*90:h.k=='fly'?420+Math.sin(clock*2+h.minX)*60:490;
-      if(hit(P,h)){if(P.star||h.k!='jelly'&&P.vy>80&&P.y+P.h<h.y+22){h.dead=true;stat.kill++;if(!P.star)P.vy=wet?-300:-430;score+=75;burst(h.x+20,h.y,'#ff5c8a','SPLAT!');updateHUD();}
+      if(hit(P,h)){if(P.star||!C.shoot&&h.k!='jelly'&&P.vy>80&&P.y+P.h<h.y+22){h.dead=true;kill();if(!P.star)P.vy=wet?-300:-430;score+=75;burst(h.x+20,h.y,'#ff5c8a','SPLAT!');updateHUD();}
         else if(!P.invuln){loseLife();return;}}}
+    if(C.spikes.some(k=>hit(P,k))&&!P.invuln){loseLife(true);return;}
     const B=C.boss;
+    if(C.shoot){P.cd=(P.cd||0)-dt;
+      if(keys.fire&&P.cd<=0){P.cd=.24;C.ammo.push({x:cx+P.facing*22-8,y:P.y+14,w:18,h:14,v:P.facing*640,l:.9});beep(820,.05,'square');}
+      for(const o of C.ammo){o.x+=o.v*dt;o.l-=dt;
+        const e=C.hazards.find(h=>!h.dead&&hit(o,h)),g=C.targets.find(g=>!g.on&&hit(o,g)),p=C.platforms.find(p=>p.wall&&!open(p)&&hit(o,p));
+        if(e){o.l=0;if(--e.hp<=0){e.dead=true;score+=75;kill();burst(e.x+20,e.y,'#7fe7ff','+75');}}
+        else if(g){o.l=0;g.on=true;say('Alvo atingido! Portão aberto.');}
+        else if(p){o.l=0;const q=p.brk||p.clog;if(q){q.hp--;burst(o.x,o.y,'#ffd23f');if(!q.hp){score+=100;if(p.clog){ach('clog');say('Artéria desentupida!');}}}}
+        else if(B.hp>0&&hit(o,B)){o.l=0;B.hp--;B.hit=.1;if(!B.hp){score+=500;B.shots=[];C.bad=[];say('Chefão derrotado! Corra até a bandeira.');}}
+        updateHUD();}
+      C.ammo=C.ammo.filter(o=>o.l>0);
+      for(const h of C.hazards)if(!h.dead&&h.k=='turret'&&Math.abs(h.x-cx)<460){h.cd-=dt;if(h.cd<0){h.cd=1.8;C.bad.push({x:h.x+10,y:h.y,w:18,h:18,v:cx<h.x?-240:240,l:2.5});}}
+      for(const o of C.bad){o.x+=o.v*dt;o.l-=dt;if(C.platforms.some(p=>p.wall&&!open(p)&&hit(o,p)))o.l=0;else if(!P.invuln&&hit(P,o)){loseLife();return;}}
+      C.bad=C.bad.filter(o=>o.l>0);
+    }
     if(B.hp>0&&cx>B.start){
       B.hit=Math.max(0,B.hit-dt);B.cool-=dt;
       B.x=Math.max(B.start,Math.min(B.end-B.w,B.x+Math.sign(cx-B.x-55)*(35+C.hp*9)*dt));
       B.vy+=900*dt;B.y=Math.min(415,B.y+B.vy*dt);if(wet){B.y=330+Math.sin(clock*1.5)*85;B.vy=0;}
       if(C.hp==5&&B.cool<.7)B.x=Math.max(B.start,Math.min(B.end-B.w,B.x+Math.sign(cx-B.x-55)*160*dt));
       if(B.cool<0){B.cool=3.2-C.hp*.3;if(B.y==415&&C.hp>3)B.vy=-330;B.shots.push({x:B.x+55,y:wet?B.y+40:480,w:22,h:22,v:Math.sign(cx-B.x-55)*230,l:3});beep(130,.2,'square');}
-      if(hit(P,B)){if(P.vy>80&&P.y+P.h<B.y+45){P.vy=-560;P.vx=(cx<B.x+55?-1:1)*260;if(!B.hit){B.hp--;B.hit=.8;beep(200,.2,'square');burst(cx,B.y,'#fff','POW!');
+      if(hit(P,B)){if(!C.shoot&&P.vy>80&&P.y+P.h<B.y+45){P.vy=-560;P.vx=(cx<B.x+55?-1:1)*260;if(!B.hit){B.hp--;B.hit=.8;beep(200,.2,'square');burst(cx,B.y,'#fff','POW!');
           if(!B.hp){score+=500;B.shots=[];say('Chefão derrotado! Corra até a bandeira.');updateHUD();}}}
         else if(!P.invuln&&!B.hit){loseLife();return;}}
     }
@@ -864,9 +911,12 @@ canvas.hero{width:110px;height:121px;touch-action:auto;margin:auto;animation:non
   }
   function report(){const C=currentStage;{const n=1+(C.platelets.filter(c=>c.collected).length>=C.platelets.length*.8?1:0)+(hurt?0:1);stars+=n;score+=100*n;
       state='report';keys.left=keys.right=keys.jump=false;keys.axis=0;const last=stageIdx==stages.length-1;
-      panel(`<canvas class="hero win" width="200" height="220"></canvas><h2>Parabéns, ${escapeHtml(playerName)}!</h2><p class="stars">${'⭐'.repeat(n)}</p><p>Você venceu o ${C.boss.name} e salvou: ${C.name}.</p>
-      <div class="stats-grid">${[['Plaquetas',C.platelets.filter(c=>c.collected).length+'/'+C.platelets.length],['Perguntas',(quizCorrect-snap.c)+' certas em '+(quizTotal-snap.t)+' tentativas'],['Toxinas vencidas',stat.kill],['Danos',stat.dmg],['Tempo',Math.floor(stat.time/60)+':'+String(Math.floor(stat.time%60)).padStart(2,'0')],['Pontos',score]].map(([l,v])=>`<div class="stat-box"><div class="val">${v}</div><div class="lbl">${l}</div></div>`).join('')}</div>`,
-      [[last?'🏆 Ver resultado final':'Próxima fase ▶','btn-green',()=>{if(last)finishGame();else{loadStage(stageIdx+1);state='play';}}],['↺ Voltar e refazer','btn-secondary',()=>{rewind();lives=3;loadStage(stageIdx);state='play';}],['🏠 Sair','btn-danger',()=>goHome()]]);}
+      const got=C.platelets.filter(c=>c.collected).length,errs=(quizTotal-snap.t)-(quizCorrect-snap.c);
+      ach('boss'+stageIdx);if(!stat.dmg)ach('nodmg');if(!errs)ach('noerr');if(got==C.platelets.length)ach('all');
+      panel(`<div class="rep"><canvas class="hero win" width="200" height="220"></canvas><p class="stars">${'★'.repeat(n)}<span>${'★'.repeat(3-n)}</span></p><h2>Fase concluída!</h2><p>Muito bem, ${escapeHtml(playerName)}.</p>
+      <dl>${[['Plaquetas',got+'/'+C.platelets.length],['Erros nas perguntas',errs],['Inimigos vencidos',stat.kill],['Tempo',Math.floor(stat.time/60)+':'+String(Math.floor(stat.time%60)).padStart(2,'0')],['Pontos',score]].map(([l,v])=>`<div><dt>${l}</dt><dd>${v}</dd></div>`).join('')}</dl></div>`,
+      [[last?'Ver resultado final':'Próxima fase','main',()=>{if(last)finishGame();else{loadStage(stageIdx+1);state='play';}}],['Refazer','ghost',()=>{rewind();lives=3;loadStage(stageIdx);state='play';}],['Sair','ghost',()=>goHome()]]);
+      scr.firstChild.classList.add('clean');}
   }
   function loseLife(fell){
     lives--;hurt=true;stat.dmg++;beep(160,.25,'sawtooth');const C=currentStage;C.boss.shots=[];
@@ -898,6 +948,7 @@ canvas.hero{width:110px;height:121px;touch-action:auto;margin:auto;animation:non
     if(!C)return;
     const tc=document.querySelector('.touch-controls').getBoundingClientRect(),land=w>h&&h<520;
     const reserve=land?70:tc.height?h-tc.top+16:100,z=Math.max(.55,Math.min((h-reserve)/(land?345:400),w/360,2)),vw=w/z;
+    document.getElementById('btn-fire').style.display=C.shoot?'flex':'none';
     const pc=Math.round(Math.max(0,Math.min(1,player.x/(C.goalX-30)))*100),pb=document.getElementById('prog');pb.children[0].style.width=pc+'%';pb.children[1].textContent=`Fase ${stageIdx+1}/${stages.length} · ${pc}%`;
     camX+=(Math.max(0,Math.min(C.width-vw,player.x-vw*.4+player.facing*50))-camX)*Math.min(1,fdt*7);
     camY+=(Math.min(0,player.y-350)-camY)*Math.min(1,fdt*5);
@@ -908,6 +959,7 @@ canvas.hero{width:110px;height:121px;touch-action:auto;margin:auto;animation:non
       if(p.bridge){if(p.bridge.on)for(let x=p.x;x<p.x+p.w;x+=35)box(x,520,32,18,'#c98a3d');continue;}
       if(p.clog){const k=p.clog.hp/8;box(p.x-90,-300,220,520,'#c4364f');box(p.x-90,520,220,20,'#c4364f');
         if(k>0){oval(p.x+20,260,30+55*k,60+90*k,'#f4c430');oval(p.x+20,460,25+55*k,40+70*k,'#ffd95a');box(p.x,200,40,320,'#f4c430');text(p.clog.hp+'/8',p.x+20,400,24,'#5a3600');}continue;}
+      if(p.brk){box(p.x,-200,40,720,'#a9743a');for(let y=-180;y<520;y+=50)box(p.x+4,y,32,6,'#0005');text('💥'+p.brk.hp,p.x+20,430,22);continue;}
       const door=p.quiz||p.btn||p.boss,c=door?'#7b4dd8':p.lift?'#8d99ae':p.m?'#e58a1f':C.water?'#2a9d8f':C.hp==5?'#4d5b9e':'#b8385c';
       box(p.x,p.y,p.w,p.h>50&&!door?600:p.h,c);box(p.x,p.y,p.w,9,'#ffffff66');box(p.x+p.w-8,p.y,8,p.h>50?600:p.h,'#0004');
       if(p.lift)text('▲▲',p.x+65,p.y+17,16);
@@ -917,26 +969,32 @@ canvas.hero{width:110px;height:121px;touch-action:auto;margin:auto;animation:non
     for(const o of C.items)text(o.k=='star'?'⭐':'🧲',o.x+15,o.y+15,34);
     for(const b of C.buttons){box(b.x-4,512,52,8,'#333');box(b.x+4,b.on?508:498,36,b.on?5:15,b.on?'#2ed573':'#ff3b3b');}
     for(const c of C.crates){box(c.x,c.y,c.w,c.h,'#b97a35');ctx.strokeStyle='#5e3810';ctx.lineWidth=5;ctx.strokeRect(c.x+3,c.y+3,50,50);text('➜',c.x+28,c.y+28,28,'#fff3d6');}
+    for(const k of C.spikes)if(see(k.x,k.w))for(let x=k.x;x<k.x+k.w;x+=32){const top=k.y<200,y=top?k.y:k.y+32;oval(x+16,y,18,12,'#4a0410');poly(['#ffe1a8',[x+4,y],[x+16,y+(top?38:-38)],[x+28,y]]);}
+    for(const g of C.targets)if(see(g.x)){[22,15,8].forEach((r,i)=>oval(g.x+22,g.y+22,r,r,g.on?'#2ed573':i%2?'#fff':'#ff2e63'));}
+    for(const o of C.ammo){text('Y',o.x+9,o.y+7,28,'#7fe7ff');}
+    for(const o of C.bad)monster(o.x+9,o.y+9,10,'#ff7a2f',true);
     for(const c of C.platelets)if(!c.collected&&see(c.x)){const r=c.type=='large'?18:14,y=c.y+Math.sin(t*4+c.x)*4;oval(c.x,y,r,r*.8,c.type=='large'?'#ffc857':'#43f5ae');oval(c.x-4,y-2,2,3,'#123');oval(c.x+4,y-2,2,3,'#123');}
-    for(const e of C.hazards)if(!e.dead&&see(e.x))monster(e.x+20,e.y+10,24,{germ:'#9b4dff',hop:'#3fae29',fly:'#ff7a2f',jelly:'#e0b000'}[e.k],Math.abs(e.x-player.x)<180,e.k=='fly');
+    for(const e of C.hazards)if(!e.dead&&see(e.x)&&e.k=='turret'){box(e.x-4,e.y+18,48,14,'#333');box(e.x+(player.x<e.x?-20:36),e.y+2,26,12,'#555');}
+    for(const e of C.hazards)if(!e.dead&&see(e.x))monster(e.x+20,e.y+10,24,{turret:'#d81b60',germ:'#9b4dff',hop:'#3fae29',fly:'#ff7a2f',jelly:'#e0b000'}[e.k],Math.abs(e.x-player.x)<180,e.k=='fly');
     const B=C.boss;if(B.hp>0&&see(B.x,120)){ctx.globalAlpha=B.hit&&Math.floor(t*14)%2?.4:1;boss(B.x+55,B.y+52,stageIdx);ctx.globalAlpha=1;text(B.name,B.x+55,B.y-66,18,'#ffe17a');box(B.x,B.y-48,110,9,'#000a');box(B.x,B.y-48,110*B.hp/B.max,9,'#ff3b5c');}
     for(const o of B.shots)monster(o.x+11,o.y+11,11,'#d6f23c',true);
     text('🏁',C.goalX,465,44);
     const P=player;if(P.star){ctx.globalAlpha=.6;oval(P.x+18,P.y,52,62,`hsl(${t*500%360},100%,65%)`);ctx.globalAlpha=1;}
-    ctx.save();ctx.translate(P.x+18,P.y+49);ctx.scale(P.facing,1);if(C.water&&!P.onGround)ctx.rotate(.3);
+    ctx.save();ctx.translate(P.x+18,P.y+49);ctx.scale(P.facing,1);if(C.water&&!P.onGround){ctx.translate(0,-45);ctx.rotate(Math.abs(P.vx)>30?.85:.25+Math.sin(t*2)*.1);ctx.translate(0,45);if(Math.random()<.2)fx.push({x:P.x+18-P.facing*30,y:P.y+20,vx:0,vy:-60,l:1,b:1});}
     ctx.globalAlpha=!P.star&&P.invuln&&Math.floor(P.invuln*12)%2?.45:1;
     drawHero(ctx,{t,p:P.anim,run:P.onGround&&Math.abs(P.vx)>25,air:!P.onGround,wave:P.idle>2.5,hurt:!P.star&&P.invuln>1.2,swim:C.water});ctx.restore();
-    fx=fx.filter(f=>(f.l-=fdt)>0);for(const f of fx){f.x+=f.vx*fdt;f.y+=f.vy*fdt;if(f.t)text(f.t,f.x,f.y,18,f.c);else{f.vy+=600*fdt;oval(f.x,f.y,3,3,f.c);}}
+    fx=fx.filter(f=>(f.l-=fdt)>0);for(const f of fx){f.x+=f.vx*fdt;f.y+=f.vy*fdt;if(f.t)text(f.t,f.x,f.y,18,f.c);else if(f.b){ctx.strokeStyle='#ffd9df';ctx.lineWidth=2;ctx.beginPath();ctx.arc(f.x+Math.sin(f.l*9)*4,f.y,5,0,7);ctx.stroke();}else{f.vy+=600*fdt;oval(f.x,f.y,3,3,f.c);}}
     ctx.restore();
-    if(C.water){box(0,0,w,h,'#8a0a1e30');for(let i=0;i<9;i++)oval(loop(i,190,.7),(i*131)%h,90,50,'#b3122a1c');}
+    if(C.water){box(0,0,w,h,'#8a0a1e30');ctx.strokeStyle='#ffb3bd24';ctx.lineWidth=5;for(let k=0;k<6;k++){ctx.beginPath();for(let x=0;x<=w+30;x+=30){const y=(k+.5)*h/6+Math.sin(x*.018+t*1.7+k)*16+Math.sin(x*.041-t*2.3)*8;x?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.stroke();}for(let i=0;i<9;i++)oval(loop(i,190,.7),(i*131)%h,90,50,'#b3122a1c');}
   }
   function drawHero(g,a){
     const o=(x,y,rx,ry,c)=>{g.fillStyle=c;g.beginPath();g.ellipse(x,y,rx,ry,0,0,7);g.fill();};
     const line=(c,w,...q)=>{g.strokeStyle=c;g.lineWidth=w;g.lineCap=g.lineJoin='round';g.beginPath();q.forEach((v,i)=>i?g.lineTo(...v):g.moveTo(...v));g.stroke();};
     const sw=a.run?Math.sin(a.p):a.swim&&a.air?Math.sin(a.t*9)*.7:0,br=Math.sin(a.t*3),lift=a.run?Math.abs(sw)*4:br;
+    const paddle=a.swim&&a.air,an=a.t*8;
     const leg=(x,d)=>{const fx=x+d*13+(a.air?x:0),fy=-4-(a.run?Math.max(0,d)*9:a.air?8:0);line('#1565d8',9,[x,-20],[x+d*5+3,-12],[fx,fy]);o(fx+4,fy,11,7,'#1565d8');o(fx+6,fy+4,11,3,'#fff');o(fx+3,fy-1,3,2,'#fff');};
     const arm=(x,hx,hy)=>{line('#e9ecff',9,[x,-36-lift],[(x+hx)/2,(hy-36)/2],[hx,hy]);o(hx,hy,8,8,'#1565d8');o(hx+3,hy-3,3,3,'#5b9bff');};
-    leg(-7,-sw);arm(-13,-27-sw*9,a.air?-52:-26+sw*5);
+    leg(-7,-sw);arm(-13,paddle?-20+Math.cos(an+3)*24:-27-sw*9,paddle?-40+Math.sin(an+3)*24:a.air?-52:-26+sw*5);
     g.fillStyle='#f4f5ff';g.beginPath();g.moveTo(-13,-44-lift);g.lineTo(13,-44-lift);g.lineTo(17,-17);g.lineTo(-18-(a.run?14:4),-13+br*3);g.closePath();g.fill();
     g.fillStyle='#1565d8';g.fillRect(-4,-43-lift,13,25+lift);
     g.strokeStyle='#cfe4ff';g.lineWidth=1;for(let i=0;i<3;i++){g.beginPath();g.ellipse(2,-29,7,2.6,i*1.05,0,7);g.stroke();}
@@ -949,7 +1007,7 @@ canvas.hero{width:110px;height:121px;touch-action:auto;margin:auto;animation:non
     [[2,8],[21,6]].forEach(([x,r])=>{o(x,hy-4,r,eye,'#fff');o(x+2,hy-3,r*.65,eye*.75,'#10214d');if(eye>1)o(x+4,hy-7,2.2,2.2,'#fff');line('#111',3,[x-5,hy-17-(a.hurt?-3:0)],[x+1,hy-20],[x+6,hy-18]);});
     g.strokeStyle='#9fd4ff';g.lineWidth=2.5;g.beginPath();g.roundRect(-9,hy-15,40,22,9);g.stroke();
     if(a.hurt)o(13,hy+14,5,6,'#2a0610');else{g.fillStyle='#2a0610';g.beginPath();g.arc(13,hy+9,9,0,Math.PI);g.fill();o(14,hy+15,5,3,'#ff4d5e');}
-    if(a.win)arm(12,30+br*3,-78);else if(a.wave)arm(12,31+Math.sin(a.t*11)*6,-60);else arm(12,a.air?27:23+sw*11,a.air?-66:-30-sw*6);
+    if(paddle)arm(12,18+Math.cos(an)*24,-40+Math.sin(an)*24);else if(a.win)arm(12,30+br*3,-78);else if(a.wave)arm(12,31+Math.sin(a.t*11)*6,-60);else arm(12,a.air?27:23+sw*11,a.air?-66:-30-sw*6);
   }
   function boss(x,y,k){
     const b=Math.sin(clock*4)*3;
@@ -962,6 +1020,8 @@ canvas.hero{width:110px;height:121px;touch-action:auto;margin:auto;animation:non
     oval(x,y+14,22,12,'#2a0010');for(const d of [-12,6])poly(['#fff',[x+d,y+4],[x+d+8,y+4],[x+d+4,y+17]]);
   }
   function poly([c,...q]){ctx.fillStyle=c;ctx.beginPath();q.forEach((v,i)=>i?ctx.lineTo(...v):ctx.moveTo(...v));ctx.fill();}
+  const list=()=>panel(`<h2>🏅 Conquistas ${Object.keys(ACH.u).length}/${TROPHIES.length}</h2><div class="ach">${TROPHIES.map(([id,n,d,m])=>`<div class="${ACH.u[id]?'on':''}"><b>${ACH.u[id]?m:'🔒'}</b><span><strong>${n}</strong><small>${d}</small></span></div>`).join('')}</div>`,[['Fechar','btn-green',()=>{}]]);
+  const ab=document.createElement('button');ab.className='btn btn-secondary';ab.textContent='🏅 Conquistas';ab.onclick=list;document.querySelector('.menu-grid').append(ab);
   const scr=document.createElement('div');scr.className='overlay hidden';scr.id='screen-panel';document.getElementById('game-wrapper').append(scr);
   function panel(html,btns){scr.innerHTML=`<div class="card">${html}<div class="btn-row"></div></div>`;
     for(const [label,c,fn] of btns){const b=document.createElement('button');b.className='btn big '+c;b.textContent=label;b.onclick=()=>{scr.classList.add('hidden');fn();};scr.querySelector('.btn-row').append(b);}
@@ -970,7 +1030,7 @@ canvas.hero{width:110px;height:121px;touch-action:auto;margin:auto;animation:non
   const rot=document.createElement('div');rot.id='rotate';rot.innerHTML='<p>📱↻<br>Vire o celular de lado<br><small>(desative o bloqueio de rotação)</small></p><button class="btn">Jogar em pé</button>';
   document.body.append(rot);rot.querySelector('button').onclick=()=>document.body.classList.add('upright');
   const go=window.startGame;window.startGame=async()=>{go();state='story';
-    panel(`<canvas class="hero" width="200" height="220"></canvas><h2>A missão de Leuco</h2><p>Você é <b>Leuco</b>, um glóbulo branco. O Rei Gordura e sua turma estão entupindo as artérias, e o corpo está ficando sem fôlego!</p><p>Atravesse o sistema circulatório, desentupa o caminho e salve o coração.</p>`,[['Começar missão ▶','btn-green',()=>{state='play';say(intro(0));}]]);
+    panel(`<canvas class="hero" width="200" height="220"></canvas><h2>A missão de Leuco</h2><p>Você é <b>Leuco</b>, um glóbulo branco. O Rei Gordura e sua turma estão entupindo as artérias, e o corpo está ficando sem fôlego!</p><p>Atravesse o sistema circulatório, desentupa o caminho e salve o coração.</p>`,[['Começar missão ▶','btn-green',()=>{state='play';ach('start');say(intro(0));}]]);
     try{await document.documentElement.requestFullscreen();await screen.orientation.lock('landscape');}catch(e){}};
 
   requestAnimationFrame(loop);
