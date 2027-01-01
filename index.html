@@ -303,6 +303,7 @@ canvas.hero{width:110px;height:121px;touch-action:auto;margin:auto;animation:non
 .shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}.shop button{background:#ffffff12;border:2px solid #ffffff22;border-radius:16px;color:#fff;padding:6px;display:flex;flex-direction:column;align-items:center;font-size:12px}.shop button.on{border-color:#ffd166}.shop canvas.hero{width:80px;height:88px;display:block!important}
 .art{display:flex;flex-direction:column;height:90px;background:#8a1028;border-radius:16px;justify-content:space-between;align-items:center;--p:42px}.art i{width:60%;height:var(--p);background:#f4c430;border-radius:40%}.art i:first-child{border-radius:0 0 50% 50%}.art i:last-child{border-radius:50% 50% 0 0}.art b{position:absolute;margin-top:25px;width:60px;height:40px;border-radius:50%;background:#7fe7ffcc;transition:transform .2s}
 .meter{position:relative;height:26px;background:#0006;border-radius:99px;margin-top:12px;overflow:hidden}.meter s{position:absolute;top:0;bottom:0;background:#2ed573}.meter u{position:absolute;top:0;bottom:0;width:6px;background:#fff}
+#screen-panel.mini{align-items:flex-start}#screen-panel.mini .card{max-height:74dvh}#inflate{z-index:2;font-size:34px}
 </style>
 </head>
 <body>
@@ -350,7 +351,7 @@ canvas.hero{width:110px;height:121px;touch-action:auto;margin:auto;animation:non
         </div>
         <details><summary>Como jogar</summary>Empurre caixas até os botões, use elevadores e pontes, fuja do ácido, acerte as perguntas ❓ para abrir os portões e vença o chefão 👑. Na fase 3, atire com 💥 (teclas J ou X). No computador: setas ou A/D e Espaço.</details>
         <p class="install-note" id="install-help"></p>
-        <p class="install-note">Versão 1.0</p>
+        <p class="install-note">Versão 1.1</p>
       </div>
     </div>
   </div>
@@ -387,7 +388,7 @@ canvas.hero{width:110px;height:121px;touch-action:auto;margin:auto;animation:non
   <div class="overlay hidden" id="screen-ranking">
     <div class="card">
       <h2>🏆 Ranking de Hematologistas</h2>
-      <p class="subtitle">Melhores pontuações registradas neste dispositivo.</p>
+      <p class="subtitle">As melhores pontuações.</p>
       <div id="ranking-container"></div>
       <div class="btn-row">
         <button class="btn" onclick="closeRanking()">Fechar</button>
@@ -417,6 +418,7 @@ canvas.hero{width:110px;height:121px;touch-action:auto;margin:auto;animation:non
   </div>
 </div>
 
+<script src="config.js"></script>
 <script>
 (() => {
   const canvas = document.getElementById('gameCanvas');
@@ -455,14 +457,19 @@ canvas.hero{width:110px;height:121px;touch-action:auto;margin:auto;animation:non
     } catch (e) {}
     return [...defaultRanking];
   }
+  const DB=(window.RANKING_URL||'').replace(/\/+$/,'');
+  async function onlineRanking(id,name,pts){const el=document.getElementById(id);if(!DB||!el)return;
+    try{const r=await fetch(DB+'/ranking.json?orderBy="score"&limitToLast=20');if(!r.ok)throw 0;
+      const list=Object.values(await r.json()||{}).map(e=>({name:String(e.name),score:+e.score||0,stars:+e.stars||0,acc:+e.acc||0})).sort((a,b)=>b.score-a.score);
+      el.innerHTML='<p>🌎 Ranking online</p>'+renderRankingHTML(name,pts,list);}catch(e){el.insertAdjacentHTML('afterbegin','<p>Sem conexão com o ranking online. Mostrando o deste aparelho.</p>');}}
   function saveRanking(entry) {
+    if(DB)fetch(DB+'/ranking.json',{method:'POST',body:JSON.stringify(entry)}).then(()=>onlineRanking('victory-ranking',entry.name,entry.score)).catch(()=>{});
     const list = loadRanking();
     list.push(entry);
     list.sort((a, b) => b.score - a.score || b.stars - a.stars);
     localStorage.setItem(RANK_KEY, JSON.stringify(list.slice(0, 12)));
   }
-  function renderRankingHTML(highlightName = null, highlightScore = null) {
-    const list = loadRanking();
+  function renderRankingHTML(highlightName = null, highlightScore = null, list = loadRanking()) {
     let html = '<table class="rank-table"><thead><tr><th>#</th><th>Cientista</th><th>Pontos</th><th>⭐</th><th>Quiz</th></tr></thead><tbody>';
     list.slice(0, 8).forEach((r, i) => {
       const isMe = highlightName && r.name === highlightName && r.score === highlightScore;
@@ -478,6 +485,7 @@ canvas.hero{width:110px;height:121px;touch-action:auto;margin:auto;animation:non
   window.openRanking = function() {
     document.getElementById('ranking-container').innerHTML = renderRankingHTML();
     document.getElementById('screen-ranking').classList.remove('hidden');
+    onlineRanking('ranking-container');
   };
   window.closeRanking = function() {
     document.getElementById('screen-ranking').classList.add('hidden');
@@ -589,6 +597,9 @@ canvas.hero{width:110px;height:121px;touch-action:auto;margin:auto;animation:non
       if(c=='c'){pf(x,520,700);const b={x:x+420,y:520,crate:true};C.buttons.push(b);C.crates.push({x:x+170,y:464,w:56,h:56,min:x+60,b});door(x+560,{btn:b});coin(x+600,470,2);x+=700;}
       if(c=='q'){pf(x,520,500);door(x+300,{quiz:ask()});x+=500;}
     });
+    for(const p of C.platforms.filter(p=>p.y==520&&!p.wall&&!p.bridge&&!p.lift&&p.x>0&&p.w>=500)){
+      const add=(a,k)=>C.hazards.push({k,x:a,y:490,w:40,h:30,minX:a-20,maxX:a+200,dir:1,speed:55+t.hp*12,hp:1,cd:1,o:a});
+      add(p.x+60,'virus');if(t.hp==3||p.w>=700)add(p.x+p.w-220,'bact');}
     pf(x,520,1100);pf(x+250,400,130);pf(x+650,400,130);
     C.boss={x:x+700,y:415,w:110,h:105,hp:t.bhp||t.hp,max:t.bhp||t.hp,vy:0,cool:2,hit:0,name:t.boss,start:x+80,end:x+900,shots:[]};
     door(x+920,{boss:C.boss});C.goalX=x+1030;C.goalY=430;C.width=x+1100;return C;
@@ -605,12 +616,14 @@ canvas.hero{width:110px;height:121px;touch-action:auto;margin:auto;animation:non
   const intro=i=>['Derrote o Rei Gordura! Bata nos blocos ❓ para ganhar poderes.','Toque em PULAR para nadar. Desvie dos coágulos, correntes e toxinas.','Use os anticorpos 💥 para atirar em inimigos, alvos, paredes e no Conde!'][i];
   const toast=document.createElement('div');toast.id='toast';document.getElementById('game-wrapper').append(toast);
   function say(t){toast.textContent=t;toast.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>toast.style.opacity=0,3500);}
-  function unclog(d){state='mini';keys.left=keys.right=keys.jump=keys.fire=false;keys.axis=0;let n=0,pos=0,last=performance.now(),dir=1,zone=.4;
-    panel(`<h2>🎈 Salve a artéria!</h2><p>Você vai fazer uma angioplastia: infle o balão quando o marcador estiver no verde.</p><div class="art"><i></i><b></b><i></i></div><div class="meter"><s></s><u></u></div><p id="mtxt">Acertos 0/3</p><button class="btn btn-green" id="inflate">INFLAR (Espaço)</button>`,[]);
-    const q=c=>scr.querySelector(c),draw=()=>{q('s').style.cssText=`left:${zone*100}%;width:${30-n*7}%`;q('.art').style.setProperty('--p',(3-n)*14+'px');q('.art b').style.transform=`scale(${.4+n*.3})`;};
-    const tick=t=>{if(state!='mini')return;pos+=dir*(t-last)/1000*(.65+n*.25);last=t;if(pos>1){pos=1;dir=-1;}if(pos<0){pos=0;dir=1;}q('u').style.left=pos*100+'%';requestAnimationFrame(tick);};
-    q('#inflate').onclick=()=>{const ok=pos>=zone&&pos<=zone+.3-n*.07;n=ok?n+1:Math.max(0,n-1);beep(ok?500+n*160:150,.2,'triangle');zone=Math.random()*.65;q('#mtxt').textContent=(ok?'Boa! ':'Ops, a placa voltou! ')+`Acertos ${n}/3`;draw();
-      if(n==3){d.clog.hp=0;score+=300;scr.classList.add('hidden');state='play';ach('clog');say('Stent colocado, o sangue voltou a fluir! +300');updateHUD();}};
+  function unclog(d){state='mini';keys.left=keys.right=keys.jump=keys.fire=false;keys.axis=0;let n=0,pos=0,last=performance.now(),dir=1,zone=.3;
+    panel(`<h2>🎈 Salve a artéria!</h2><p>Você vai fazer uma angioplastia: infle o balão quando o marcador estiver no verde.</p><div class="art"><i></i><b></b><i></i></div><div class="meter"><s></s><u></u></div><p id="mtxt">Acertos 0/3</p>`,[]);
+    const ib=document.createElement('button'),jr=document.getElementById('btn-jump').getBoundingClientRect();ib.id='inflate';ib.className='ctrl-btn ctrl-jump';ib.textContent='🎈';ib.setAttribute('aria-label','Inflar balão');scr.classList.add('mini');scr.append(ib);
+    ib.style.cssText=`position:absolute;left:${jr.left}px;top:${jr.top}px;width:${jr.width}px;height:${jr.height}px;margin:0`;
+    const q=c=>scr.querySelector(c),draw=()=>{q('s').style.cssText=`left:${zone*100}%;width:${48-n*4}%`;q('.art').style.setProperty('--p',(3-n)*14+'px');q('.art b').style.transform=`scale(${.4+n*.3})`;};
+    const tick=t=>{if(state!='mini')return;pos+=dir*(t-last)/1000*(.45+n*.08);last=t;if(pos>1){pos=1;dir=-1;}if(pos<0){pos=0;dir=1;}q('u').style.left=pos*100+'%';requestAnimationFrame(tick);};
+    q('#inflate').onclick=()=>{const ok=pos>=zone&&pos<=zone+.48-n*.04;n=ok?n+1:n;beep(ok?500+n*160:150,.2,'triangle');zone=Math.random()*.5;q('#mtxt').textContent=(ok?'Boa! ':'Quase! Tente de novo. ')+`Acertos ${n}/3`;draw();
+      if(n==3){d.clog.hp=0;score+=300;scr.classList.add('hidden');scr.classList.remove('mini');ib.remove();state='play';ach('clog');say('Stent colocado, o sangue voltou a fluir! +300');updateHUD();}};
     draw();requestAnimationFrame(tick);}
   addEventListener('keydown',e=>{if(state=='mini'&&e.code=='Space'&&!e.repeat){e.preventDefault();document.getElementById('inflate').click();}});
   const FACTS=['O coração bate cerca de 100 mil vezes por dia.','O polvo tem três corações e sangue azul.','Uma hemácia vive cerca de 120 dias.','As hemácias humanas maduras não têm núcleo.','O som do coração vem das válvulas se fechando.','A girafa precisa de pressão alta para o sangue chegar à cabeça.','O coração da baleia-azul é maior que uma pessoa encolhida.','Lagostas urinam pela cara. Não é sangue, mas você precisava saber.','Uma gota de sangue tem milhões de hemácias.'];
@@ -769,7 +782,7 @@ canvas.hero{width:110px;height:121px;touch-action:auto;margin:auto;animation:non
   joy.addEventListener('pointerdown',e=>{joy.setPointerCapture(e.pointerId);move(e);});
   joy.addEventListener('pointermove',e=>{if(joy.hasPointerCapture(e.pointerId))move(e);});
   ['pointerup','pointercancel','lostpointercapture'].forEach(n=>joy.addEventListener(n,()=>{keys.axis=0;knob.style.transform='';}));
-  let analog=localStorage.getItem('correria_ctl')==='joy';
+  let analog=localStorage.getItem('correria_ctl')!=='btn';
   function applyControl(){pad.style.display=analog?'none':'flex';joy.style.display=analog?'block':'none';keys.axis=0;document.querySelectorAll('.ctl').forEach(b=>b.textContent=analog?'🕹️ Analógico':'◀▶ Botões');}
   window.toggleControl=()=>{analog=!analog;localStorage.setItem('correria_ctl',analog?'joy':'btn');applyControl();};
   applyControl();
@@ -879,7 +892,7 @@ canvas.hero{width:110px;height:121px;touch-action:auto;margin:auto;animation:non
     for(const c of C.platelets)if(!c.collected&&Math.hypot(cx-c.x,cy-c.y)<42){c.collected=true;SAVE.coins++;save();const big=c.type=='large';score+=big?50:25;beep(big?580:460,.07,'triangle');burst(c.x,c.y,'#ffd166');updateHUD();}
     for(const h of C.hazards){if(h.dead||Math.abs(h.x-cx)>900)continue;
       h.x+=h.dir*h.speed*dt;if(h.x<h.minX)h.dir=1;if(h.x+h.w>h.maxX)h.dir=-1;
-      h.y=h.k=='jelly'?310+Math.sin(clock*1.6+h.o)*150:h.k=='hop'?490-Math.abs(Math.sin(clock*3+h.minX))*90:h.k=='fly'?420+Math.sin(clock*2+h.minX)*60:490;
+      h.y=h.k=='jelly'?310+Math.sin(clock*1.6+h.o)*150:h.k=='hop'?490-Math.abs(Math.sin(clock*3+h.minX))*90:h.k=='fly'||C.water?420+Math.sin(clock*2+h.minX)*60:490;
       if(hit(P,h)){if(P.star||!C.shoot&&h.k!='jelly'&&P.vy>80&&P.y+P.h<h.y+22){h.dead=true;kill();if(!P.star)P.vy=wet?-300:-430;score+=75;burst(h.x+20,h.y,'#ff5c8a','SPLAT!');updateHUD();}
         else if(!P.invuln){loseLife();return;}}}
     if(C.spikes.some(k=>hit(P,k))&&!P.invuln){loseLife(true);return;}
@@ -950,6 +963,8 @@ canvas.hero{width:110px;height:121px;touch-action:auto;margin:auto;animation:non
       for(let i=0;i<30;i++)oval(loop(i,71,.2),h-(t*(30+i%5*9)+i*97)%h,3+i%4,3+i%4,'#ffffff55');}
     else if(st.hp==5){for(let i=0;i<10;i++){const x=loop(i,170,.15);box(x,h*.12,90,h*.3,'#7fe7ff18');box(x+43,h*.12,4,h*.3,'#0a0a20');oval(x+40,h*.66,26,26,'#b56bff33');box(x+31,h*.5,18,30,'#b56bff33');text('♥',x+125,h*.3,34+Math.sin(t*5)*6,'#ff4d7d55');}}
     else for(let i=0;i<24;i++){const x=loop(i,97,.12+i%3*.08),y=(i*89)%h+Math.sin(t+i)*10;oval(x,y,26,18,'#ff5c7d33');oval(x,y,11,7,'#5a0f2440');}
+    for(const [v,base,amp,col,dir] of [[.2,.8,34,'#00000030',1],[.4,.9,26,'#00000050',1],[.3,.12,28,'#00000040',-1]]){ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(0,dir>0?h:0);for(let x=0;x<=w+24;x+=24){const q=x+camX*v;ctx.lineTo(x,h*base+dir*(Math.sin(q*.011)*amp+Math.sin(q*.027)*amp*.5));}ctx.lineTo(w,dir>0?h:0);ctx.fill();}
+    const vg=ctx.createRadialGradient(w/2,h/2,h*.3,w/2,h/2,Math.max(w,h)*.75);vg.addColorStop(0,'#0000');vg.addColorStop(1,'#0008');box(0,0,w,h,vg);
     if(!C)return;
     const tc=document.querySelector('.touch-controls').getBoundingClientRect(),land=w>h&&h<520;
     const reserve=land?70:tc.height?h-tc.top+16:100,z=Math.max(.55,Math.min((h-reserve)/(land?345:400),w/360,2)),vw=w/z;
@@ -966,7 +981,9 @@ canvas.hero{width:110px;height:121px;touch-action:auto;margin:auto;animation:non
         if(k>0){oval(p.x+20,260,30+55*k,60+90*k,'#f4c430');oval(p.x+20,460,25+55*k,40+70*k,'#ffd95a');box(p.x,200,40,320,'#f4c430');text(p.clog.hp+'/8',p.x+20,400,24,'#5a3600');}continue;}
       if(p.brk){box(p.x,-200,40,720,'#a9743a');for(let y=-180;y<520;y+=50)box(p.x+4,y,32,6,'#0005');text('💥'+p.brk.hp,p.x+20,430,22);continue;}
       const door=p.quiz||p.btn||p.boss,c=door?'#7b4dd8':p.lift?'#8d99ae':p.m?'#e58a1f':C.water?'#2a9d8f':C.hp==5?'#4d5b9e':'#b8385c';
-      box(p.x,p.y,p.w,p.h>50&&!door&&!p.wall?600:p.h,c);box(p.x,p.y,p.w,9,door?'#fff6':C.hp==5?'#7fe7ff':'#ffb3c1');if(!door)for(let k=12;k<p.w;k+=28)oval(p.x+k,p.y+1,16,7,C.hp==5?'#7fe7ff':'#ffb3c1');box(p.x+p.w-8,p.y,8,p.h>50&&!p.wall?600:p.h,'#0004');
+      if(door||p.wall||p.lift||p.m){box(p.x,p.y,p.w,p.h>50&&!door&&!p.wall?600:p.h,c);}
+      else{const H=p.h>50?600:p.h,g=ctx.createLinearGradient(0,p.y,0,p.y+130);g.addColorStop(0,c);g.addColorStop(1,C.hp==5?'#14163a':'#3a0716');ctx.fillStyle=g;ctx.beginPath();ctx.roundRect(p.x,p.y,p.w,H,16);ctx.fill();
+        for(let k=20;k<p.w-15;k+=47){const dy=34+(k*7)%60;if(p.h>50){oval(p.x+k,p.y+dy,12,8,'#ffffff1c');oval(p.x+k,p.y+dy,5,3,'#0003');}else oval(p.x+k,p.y+p.h,12,6+k%7,'#3a0716aa');}}box(p.x,p.y,p.w,9,door?'#fff6':C.hp==5?'#7fe7ff':'#ffb3c1');if(!door)for(let k=12;k<p.w;k+=28)oval(p.x+k,p.y+1,16,7,C.hp==5?'#7fe7ff':'#ffb3c1');box(p.x+p.w-8,p.y,8,p.h>50&&!p.wall?600:p.h,'#0004');
       if(p.lift)text('▲▲',p.x+65,p.y+17,16);
       if(door){text(p.quiz?'❓':p.boss?'👑':'🔒',p.x+20,430,30);for(let y=-200;y<520;y+=60)box(p.x,y,40,5,'#0004');}}
     for(const f of C.flows)if(see(f.x,f.w))for(let i=0;i<14;i++)text(f.vy<0?'⇡':'⇣',f.x+(i*67)%f.w,(((i*113+t*f.vy)%480)+480)%480+30,34,'#ffffff77');
@@ -1036,8 +1053,12 @@ canvas.hero{width:110px;height:121px;touch-action:auto;margin:auto;animation:non
     oval(x,y+14,22,12,'#2a0010');for(const d of [-12,6])poly(['#fff',[x+d,y+4],[x+d+8,y+4],[x+d+4,y+17]]);
   }
   function food(x,y,k){
-    const w=Math.sin(clock*9+x*.05)*3;
-    if(k=='germ'){for(let i=0;i<4;i++){const d=Math.sin(i*1.5+clock*8)*4;box(x-22+i*11,y-24+d,11,44,i%2?'#ffd9b8':'#b3362c');}}
+    const w=Math.sin(clock*9+x*.05)*3,orb=(r,a,b)=>{const g=ctx.createRadialGradient(x-r*.4,y-r*.5,2,x,y,r*1.2);g.addColorStop(0,a);g.addColorStop(1,b);oval(x,y,r,r,g);};
+    oval(x,y+24,24,5,'#0005');
+    if(k=='virus'){for(let i=0;i<10;i++){const a=i*.628+clock*1.5,cx=x+Math.cos(a)*30,cy=y+Math.sin(a)*30;ctx.strokeStyle='#5be36a';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(cx,cy);ctx.stroke();oval(cx,cy,5,5,'#c8ff7a');}orb(23,'#b6ff8a','#137a3a');}
+    else if(k=='bact'){ctx.strokeStyle='#7ff3e0';ctx.lineWidth=3;for(const d of [-10,0,10]){ctx.beginPath();ctx.moveTo(x-24,y+d);ctx.quadraticCurveTo(x-36,y+d+Math.sin(clock*12+d)*12,x-48,y+d);ctx.stroke();}
+      const g=ctx.createLinearGradient(x,y-22,x,y+22);g.addColorStop(0,'#8ef5ff');g.addColorStop(1,'#0b6f8f');ctx.fillStyle=g;ctx.beginPath();ctx.roundRect(x-30,y-21,60,42,21);ctx.fill();oval(x-6,y-13,18,4,'#fff7');oval(x+19,y+6,4,4,'#0b6f8f');}
+    else if(k=='germ'){for(let i=0;i<4;i++){const d=Math.sin(i*1.5+clock*8)*4;box(x-22+i*11,y-24+d,11,44,i%2?'#ffd9b8':'#b3362c');}}
     else if(k=='hop'){box(x-20,y-20+w,40,38,'#fff');box(x-20,y-20+w,40,8,'#dbeeff');text('✦',x+22,y-22,16);}
     else if(k=='fly'){oval(x-28,y-8+w*3,16,8,'#fffc');oval(x+28,y-8+w*3,16,8,'#fffc');oval(x,y,24,22,'#d99a52');oval(x,y-3,23,18,'#ff7eb6');for(let i=0;i<6;i++)box(x+Math.cos(i)*17,y-4+Math.sin(i)*13,6,3,'#fff');}
     else if(k=='turret'){box(x-18,y-30,36,54,'#c81d25');box(x-18,y-32,36,6,'#ccd');box(x-18,y+12,36,7,'#fff');box(x+(player.x<x?-30:18),y-2,12,8,'#ccd');}
