@@ -1,12 +1,9 @@
-# DESAFIO PDW — V0.8
-Jogo educativo de plataforma sobre PDW e plaquetas.
+# Leuco: Correria nas Veias — V1.0
+Jogo educativo sobre o sistema circulatório.
+
+## Regras para as próximas atualizações
+- O nome do jogo é "Leuco: Correria nas Veias". A sigla usada nas primeiras versões foi um engano e não deve voltar.
+- Personagem: Leuco, um glóbulo branco. Trajes sempre originais.
 
 ## Publicação
-Envie todos os arquivos desta pasta para a raiz do repositório GitHub Pages. O PWA e o cache offline precisam ser servidos por HTTPS (GitHub Pages atende).
-
-## Instalação
-- Android/Chrome: use o botão **Instalar app** quando o navegador oferecer a instalação. Se não aparecer, abra o menu do Chrome e escolha Instalar app/Adicionar à tela inicial.
-- iPhone: abra o endereço no Safari, toque em Compartilhar e escolha **Adicionar à Tela de Início**.
-
-## Controles
-Setas ou A/D para mover; Espaço, W ou seta para cima para pular. No celular, botões direcionais e pulo na parte inferior elevada.
+Envie todos os arquivos para a raiz do GitHub Pages.
