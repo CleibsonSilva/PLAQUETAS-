@@ -364,7 +364,7 @@ svg.art{width:100%;height:auto;max-height:34dvh}.art .fat,.art .bal{transition:t
         </div>
         <details><summary>Como jogar</summary>Empurre caixas até os botões, use elevadores e pontes, fuja do ácido, acerte as perguntas ❓ para abrir os portões e vença o chefão 👑. Na fase 3, atire com 💥 (teclas J ou X). No computador: setas ou A/D e Espaço.</details>
         <p class="install-note" id="install-help"></p>
-        <p class="install-note">Versão 1.4</p>
+        <p class="install-note">Versão 1.5</p>
       </div>
     </div>
   </div>
@@ -535,10 +535,10 @@ svg.art{width:100%;height:auto;max-height:34dvh}.art .fat,.art .bal{transition:t
 
   // Fases: cada letra é um trecho
   const stages=[
-    {name:'Vaso Sanguíneo',bg1:'#7a1838',bg2:'#1f0712',hp:3,boss:'Rei Gordura',seq:'fVmbfqfVcfufqbVqfefsqf'},
-    {name:'Mergulho no Sangue',bg1:'#a51d33',bg2:'#33030c',hp:4,water:true,boss:'Barão do Bacon',seq:'fPUCfZqPCfJuUfZqCPqUCfqZJ'},
-    {name:'Ringue dos Pulmões',bg1:'#0f8a7e',bg2:'#2b1055',hp:6,bhp:14,punch:true,boss:'General Fumaça',seq:'MWMqKOMAqVKMqWOMAqMW'},
-    {name:'Coração',bg1:'#32205e',bg2:'#0a0a20',hp:5,boss:'Conde Colesterol',shoot:true,bhp:25,seq:'gVBqWTVASqBuWVqTBASqg'}];
+    {name:'Vaso Sanguíneo',bg1:'#7a1838',bg2:'#1f0712',hp:3,boss:'Rei Gordura',seq:'fVqmbfqfVcfufqbVqfeqfsqf'},
+    {name:'Mergulho no Sangue',bg1:'#a51d33',bg2:'#33030c',hp:4,water:true,boss:'Barão do Bacon',seq:'fPUqCfZqPCfJuUfZqCPqUqCfqZJ'},
+    {name:'Ringue dos Pulmões',bg1:'#0f8a7e',bg2:'#2b1055',hp:6,bhp:14,punch:true,boss:'General Fumaça',seq:'MWMqKqOMAqVKMqWOqMAqMW'},
+    {name:'Coração',bg1:'#32205e',bg2:'#0a0a20',hp:5,boss:'Conde Colesterol',shoot:true,bhp:25,seq:'gVqBqWTVASqBuWVqTBqASqg'}];
   const BANK=[
   ['Quantas cavidades tem o coração humano?','Quatro','Duas','Três','São dois átrios e dois ventrículos.'],
   ['Qual vaso leva o sangue do coração para o corpo?','Artéria','Veia','Vaso linfático','As artérias saem do coração.'],
@@ -556,6 +556,8 @@ svg.art{width:100%;height:auto;max-height:34dvh}.art .fat,.art .bal{transition:t
   ['Onde as células do sangue são produzidas no adulto?','Medula óssea','Coração','Fígado','A medula óssea vermelha produz as células do sangue.']];
   BANK.push(...[['Quantos átrios tem o coração humano?', 'Dois', 'Um', 'Quatro', 'São o átrio direito e o esquerdo.'], ['Como se chama a contração do coração?', 'Sístole', 'Diástole', 'Digestão', 'Na sístole o sangue é bombeado.'], ['Como se chama o relaxamento do coração?', 'Diástole', 'Sístole', 'Apneia', 'Na diástole as cavidades se enchem.'], ['Qual proteína das hemácias transporta oxigênio?', 'Hemoglobina', 'Insulina', 'Queratina', 'Ela contém ferro.'], ['As veias pulmonares levam sangue:', 'Rico em oxigênio ao átrio esquerdo', 'Pobre em oxigênio aos pulmões', 'Rico em gordura ao fígado', 'Elas voltam dos pulmões.'], ['Qual lado do coração envia sangue aos pulmões?', 'Direito', 'Esquerdo', 'Nenhum', 'O ventrículo direito faz a pequena circulação.'], ['Qual hábito ajuda a proteger o coração?', 'Praticar atividade física', 'Fumar', 'Comer muita fritura', 'Exercício melhora a circulação.'], ['O acúmulo de placas de gordura nas artérias chama-se:', 'Aterosclerose', 'Anemia', 'Miopia', 'As placas estreitam a artéria.'], ['Qual vaso tem a parede mais fina?', 'Capilar', 'Artéria', 'Veia cava', 'Isso facilita as trocas.'], ['Que veias chegam ao átrio direito?', 'Veias cavas', 'Veias pulmonares', 'Artérias coronárias', 'Elas trazem o sangue do corpo.']]);
   BANK.push(...[['Que cor tem o sangue rico em oxigênio?', 'Vermelho vivo', 'Azul', 'Verde', 'O oxigênio ligado à hemoglobina deixa o sangue mais vivo.'], ['Qual gás as hemácias pegam nos pulmões?', 'Oxigênio', 'Nitrogênio', 'Hélio', 'Ele é levado a todo o corpo.'], ['Qual gás do sangue é eliminado na expiração?', 'Gás carbônico', 'Oxigênio', 'Hidrogênio', 'Ele é produzido pelas células.'], ['Qual órgão filtra o sangue e produz urina?', 'Rim', 'Pulmão', 'Estômago', 'Os rins retiram resíduos do sangue.'], ['Como se chama o músculo do coração?', 'Miocárdio', 'Diafragma', 'Bíceps', 'É ele que se contrai a cada batida.'], ['Qual membrana envolve o coração?', 'Pericárdio', 'Pleura', 'Meninge', 'Ela protege o coração.'], ['Quais artérias irrigam o próprio coração?', 'Coronárias', 'Carótidas', 'Renais', 'O músculo cardíaco também precisa de sangue.'], ['Qual valva fica entre o átrio e o ventrículo esquerdos?', 'Mitral', 'Tricúspide', 'Pulmonar', 'Também é chamada de bicúspide.'], ['Qual valva fica entre o átrio e o ventrículo direitos?', 'Tricúspide', 'Mitral', 'Aórtica', 'Ela tem três partes.'], ['A grande circulação termina em qual cavidade?', 'Átrio direito', 'Átrio esquerdo', 'Ventrículo esquerdo', 'O sangue volta pelas veias cavas.'], ['A pequena circulação termina em qual cavidade?', 'Átrio esquerdo', 'Átrio direito', 'Ventrículo direito', 'O sangue volta dos pulmões.'], ['Qual tipo é o doador universal de hemácias?', 'O negativo', 'AB positivo', 'A positivo', 'Suas hemácias não têm antígenos A, B nem Rh D.'], ['Qual tipo é o receptor universal de hemácias?', 'AB positivo', 'O negativo', 'B negativo', 'Não tem anticorpos contra A, B ou Rh D.'], ['Como se chama a parte líquida do sangue?', 'Plasma', 'Medula', 'Bile', 'As células circulam mergulhadas nele.'], ['Que mineral faz parte da hemoglobina?', 'Ferro', 'Sódio', 'Iodo', 'O ferro se liga ao oxigênio.'], ['A falta de hemoglobina no sangue é chamada de:', 'Anemia', 'Miopia', 'Asma', 'Pode causar cansaço e palidez.'], ['A pressão arterial alta se chama:', 'Hipertensão', 'Hipotermia', 'Hipoglicemia', 'Ela deve ser acompanhada por um médico.'], ['O pulso que sentimos no punho vem de:', 'Uma artéria', 'Uma veia', 'Um osso', 'É a onda de cada batida.'], ['Quais células produzem anticorpos?', 'Linfócitos', 'Hemácias', 'Plaquetas', 'São um tipo de glóbulo branco.'], ['Qual proteína forma a rede do coágulo?', 'Fibrina', 'Amilase', 'Melanina', 'Ela prende células e fecha o ferimento.'], ['Para que servem as válvulas das veias das pernas?', 'Ajudar o sangue a subir', 'Produzir plaquetas', 'Filtrar gordura', 'Elas impedem o refluxo.'], ['Que sistema recolhe o excesso de líquido dos tecidos?', 'Linfático', 'Digestório', 'Esquelético', 'Ele devolve o líquido ao sangue.'], ['Quanto sangue tem, em média, um adulto?', 'Cerca de 5 litros', 'Cerca de 1 litro', 'Cerca de 20 litros', 'Varia com o tamanho da pessoa.'], ['Quando fazemos exercício, os batimentos em geral:', 'Aumentam', 'Param', 'Não mudam', 'Os músculos precisam de mais oxigênio.']]);
+  BANK.push(...[['Onde as hemácias velhas são destruídas principalmente?', 'No baço', 'Nos pulmões', 'No estômago', 'O baço e o fígado reciclam hemácias velhas.'], ['Qual estrutura dá início a cada batimento?', 'Nó sinoatrial', 'Valva mitral', 'Aorta', 'É o marca-passo natural do coração.'], ['No feto, qual vaso traz sangue oxigenado da placenta?', 'Veia umbilical', 'Artéria umbilical', 'Veia cava superior', 'A veia umbilical leva oxigênio ao feto.'], ['Qual enzima transforma fibrinogênio em fibrina?', 'Trombina', 'Pepsina', 'Amilase', 'A trombina forma a rede do coágulo.'], ['A circulação humana é classificada como:', 'Fechada, dupla e completa', 'Aberta, simples e incompleta', 'Fechada, simples e completa', 'O sangue passa duas vezes pelo coração.'], ['Na pressão 12 por 8, o número 12 representa a pressão:', 'Sistólica', 'Diastólica', 'Venosa', 'É a pressão durante a contração.'], ['Qual vitamina é essencial para a coagulação?', 'Vitamina K', 'Vitamina C', 'Vitamina D', 'Ela ajuda a produzir fatores de coagulação.'], ['Qual é o leucócito mais abundante no sangue de um adulto?', 'Neutrófilo', 'Basófilo', 'Eosinófilo', 'Os neutrófilos combatem principalmente bactérias.'], ['Qual hormônio estimula a produção de hemácias?', 'Eritropoetina', 'Insulina', 'Melatonina', 'Ela é produzida principalmente pelos rins.']]);
+  const EASY=['Quantas cavidades', 'Qual vaso leva o sangue do coração', 'Qual vaso traz', 'Qual célula transporta', 'Qual célula do sangue atua', 'Qual é a principal função das plaquetas', 'Qual é o principal componente do plasma', 'Quantos átrios', 'Como se chama a contração', 'Qual hábito', 'Que cor tem', 'Qual gás as hemácias', 'Qual gás do sangue é eliminado', 'Qual órgão filtra', 'A falta de hemoglobina', 'Quando fazemos exercício', 'Como se chama a parte líquida', 'A pressão arterial alta'];for(let i=BANK.length;i--;)if(EASY.some(e=>BANK[i][0].startsWith(e)))BANK.splice(i,1);
   let deck=[];
   const mix=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
   function ask(){if(!deck.length)deck=mix([...BANK]);const [q,a,b,c,why]=deck.pop(),o=mix([a,b,c]);
@@ -740,6 +742,8 @@ svg.art{width:100%;height:auto;max-height:34dvh}.art .fat,.art .bal{transition:t
   }
 
   window.closeQuiz = function() {
+    if(chances>0&&!activeQuiz.answered)return;
+    if(activeQuiz.answered){for(const h of currentStage.hazards)if(!h.dead&&Math.abs(h.x-player.x)<650){h.dead=true;score+=25;burst(h.x+20,h.y,'#7dffb0','+25');}currentStage.bad=[];currentStage.boss.shots=[];updateHUD();}
     if(!chances){rewind();lives=D().l;loadStage(stageIdx);}
     document.getElementById('screen-quiz').classList.add('hidden');
     state = 'play';
@@ -915,10 +919,10 @@ svg.art{width:100%;height:auto;max-height:34dvh}.art .fat,.art .bal{transition:t
         else if(!P.invuln){loseLife();return;}}}
     if(C.spikes.some(k=>hit(P,k))&&!P.invuln){loseLife(true);return;}
     const B=C.boss;
-    if(C.punch){
+    if(C.punch){P.pt=Math.max(0,(P.pt||0)-dt);
       const wound=n=>{if(B.hp<=0)return;B.hp=Math.max(0,B.hp-n);B.hit=.25;if(!B.hp){score+=500;B.shots=[];say('Nocaute! Corra até a bandeira.');}};
-      if(keys.fire)P.ch=(P.ch||0)+dt;else if(P.ch){const big=P.ch>.45;if(C.ammo.length<2){C.ammo.push({x:cx,y:P.y+(big?0:8),w:big?46:28,h:big?40:26,v:P.facing,d:0,big});beep(big?180:420,.1,'square');}P.ch=0;}
-      for(const o of C.ammo){if(!o.back){o.x+=o.v*720*dt;o.d+=720*dt;if(o.d>(o.big?300:190))o.back=1;}else{const dx=cx-o.x-o.w/2,dy=cy-o.y-o.h/2,m=Math.hypot(dx,dy);if(m<36)o.gone=1;else{o.x+=dx/m*850*dt;o.y+=dy/m*850*dt;}continue;}
+      if(keys.fire)P.ch=(P.ch||0)+dt;else if(P.ch){const big=P.ch>.45;if(C.ammo.length<2){C.ammo.push({x:cx,y:P.y+(big?-4:6),w:big?54:36,h:big?46:32,v:P.facing,d:0,big});P.pt=.24;beep(big?180:420,.1,'square');}P.ch=0;}
+      for(const o of C.ammo){if(!o.back){o.x+=o.v*720*dt;o.d+=720*dt;if(o.d>(o.big?180:110))o.back=1;}else{const dx=cx-o.x-o.w/2,dy=cy-o.y-o.h/2,m=Math.hypot(dx,dy);if(m<36)o.gone=1;else{o.x+=dx/m*850*dt;o.y+=dy/m*850*dt;}continue;}
         const e=C.hazards.find(h=>!h.dead&&hit(o,h)),g=C.targets.find(g=>!g.on&&hit(o,g)),c=C.crates.find(c=>hit(o,c)),p=C.platforms.find(p=>p.wall&&!open(p)&&hit(o,p)),z=B.shots.find(z=>!z.ref&&hit(o,z));
         if(e){e.hp-=o.big?3:1;burst(e.x+20,e.y,'#ffe17a','POU!');if(e.hp<=0){e.dead=true;score+=75;kill();}else e.x+=o.v*40;o.back=!o.big;}
         else if(z){z.v=-z.v;z.ref=1;z.l=3;o.back=1;beep(700,.08,'square');}
@@ -977,7 +981,8 @@ svg.art{width:100%;height:auto;max-height:34dvh}.art .fat,.art .bal{transition:t
     if(to)Object.assign(player,{x:to.x,y:to.y,vx:0,vy:0,ground:null});else{player.vy=-300;player.vx=-player.facing*220;}
     player.invuln=2;updateHUD();
   }
-  const oval=(x,y,rx,ry,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,7);ctx.fill();};
+  const shade=(g,x,y,rx,ry,c)=>{if(rx<8||rx>70||typeof c!='string'||c[0]!='#'||(c.length!=4&&c.length!=7))return;const q=g.createRadialGradient(x-rx*.35,y-ry*.45,1,x,y,Math.max(rx,ry)*1.1);q.addColorStop(0,'#ffffff70');q.addColorStop(.5,'#ffffff00');q.addColorStop(1,'#14003055');g.fillStyle=q;g.fill();};
+  const oval=(x,y,rx,ry,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,7);ctx.fill();shade(ctx,x,y,rx,ry,c);};
   const box=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h);};
   const text=(t,x,y,n,c='#fff')=>{ctx.font=`900 ${n}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=c;ctx.fillText(t,x,y);};
   function monster(x,y,r,c,mad,wings){
@@ -1045,34 +1050,39 @@ svg.art{width:100%;height:auto;max-height:34dvh}.art .fat,.art .bal{transition:t
     ctx.globalAlpha=!P.star&&P.invuln&&Math.floor(P.invuln*12)%2?.45:1;
     if(P.onGround&&Math.abs(P.vx)>180){ctx.rotate(.14);if(Math.random()<.25)fx.push({x:P.x+18-P.facing*20,y:P.y+46,vx:-P.facing*60,vy:-60,l:.3,c:'#ffffff99'});}
     if(C.punch&&P.ch>.15){ctx.globalAlpha=.5;oval(0,-40,30+Math.min(P.ch,.45)*60,40+Math.min(P.ch,.45)*60,P.ch>.45?'#ffd23f':'#fff');ctx.globalAlpha=1;}
-    drawHero(ctx,{float:C.punch,nofront:C.punch&&C.ammo.length>0,t,p:P.anim,run:P.onGround&&Math.abs(P.vx)>25,air:!P.onGround,wave:P.idle>2.5,hurt:!P.star&&P.invuln>1.2,swim:C.water});ctx.restore();
+    if(C.punch){const q=Math.max(0,P.pt||0);ctx.translate(q*34,0);ctx.rotate(q*1.1-(P.ch>.1?.16:0));}
+    drawHero(ctx,{charge:C.punch?Math.min(1,(P.ch||0)/.45):0,float:1,nofront:C.punch&&C.ammo.length>0,t,p:P.anim,run:P.onGround&&Math.abs(P.vx)>25,air:!P.onGround,wave:P.idle>2.5,hurt:!P.star&&P.invuln>1.2,swim:C.water});ctx.restore();
     fx=fx.filter(f=>(f.l-=fdt)>0);for(const f of fx){f.x+=f.vx*fdt;f.y+=f.vy*fdt;if(f.t)text(f.t,f.x,f.y,18,f.c);else if(f.b){ctx.strokeStyle='#ffd9df';ctx.lineWidth=2;ctx.beginPath();ctx.arc(f.x+Math.sin(f.l*9)*4,f.y,5,0,7);ctx.stroke();}else{f.vy+=600*fdt;oval(f.x,f.y,3,3,f.c);}}
     ctx.restore();
     if(C.water){box(0,0,w,h,'#8a0a1e30');ctx.strokeStyle='#ffb3bd24';ctx.lineWidth=5;for(let k=0;k<6;k++){ctx.beginPath();for(let x=0;x<=w+30;x+=30){const y=(k+.5)*h/6+Math.sin(x*.018+t*1.7+k)*16+Math.sin(x*.041-t*2.3)*8;x?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.stroke();}for(let i=0;i<9;i++)oval(loop(i,190,.7),(i*131)%h,90,50,'#b3122a1c');}
   }
   function drawHero(g,a){
     const S=SKINS.find(k=>k[0]==(a.skin||SAVE.skin))||SKINS[0],[id,,,coat,shirt,limb]=S;
-    const o=(x,y,rx,ry,c)=>{g.fillStyle=c;g.beginPath();g.ellipse(x,y,rx,ry,0,0,7);g.fill();};
+    const o=(x,y,rx,ry,c)=>{g.fillStyle=c;g.beginPath();g.ellipse(x,y,rx,ry,0,0,7);g.fill();shade(g,x,y,rx,ry,c);};
     const line=(c,w,...q)=>{g.strokeStyle=c;g.lineWidth=w;g.lineCap=g.lineJoin='round';g.beginPath();q.forEach((v,i)=>i?g.lineTo(...v):g.moveTo(...v));g.stroke();};
     const sw=a.fight?.9:a.run?Math.sin(a.p):a.swim&&a.air?Math.sin(a.t*9)*.7:0,br=Math.sin(a.t*3),lift=a.run?Math.abs(sw)*4:br;
     const paddle=a.swim&&a.air,an=a.t*8;
     const leg=(x,ph)=>{const fx=paddle?x+Math.sin(ph)*8:x+(a.run?Math.cos(ph)*17:a.air?x:0),fy=-4-(a.run?Math.max(0,Math.sin(ph))*15:a.air?9:0);line(limb,9,[x,-20],[(x+fx)/2+(a.run?8:3),(fy-20)/2],[fx,fy]);o(fx+4,fy,11,7,limb);o(fx+6,fy+4,11,3,'#fff');o(fx+3,fy-1,3,2,'#fff');};
-    const arm=(x,hx,hy)=>{if(!a.float)line(coat,9,[x,-36-lift],[(x+hx)/2-(a.run?7:0),(hy-36)/2+(a.run?6:0)],[hx,hy]);o(hx,hy,8,8,limb);o(hx+3,hy-3,3,3,'#5b9bff');};
+    const arm=(x,hx,hy,k=1)=>{hx*=1.3;o(hx,hy,11.5*k,11*k,limb);o(hx+5*k,hy-7*k,5*k,4*k,limb);o(hx-9*k,hy+2,4*k,8*k,'#fff');o(hx+2,hy-4*k,4*k,3*k,'#8fc0ff');};
     leg(-7,paddle?a.t*9+3:a.p+3.14);arm(-13,paddle?-20+Math.cos(an+3)*24:-24-sw*18,paddle?-40+Math.sin(an+3)*24:a.air?-52:-26+sw*5);
     g.fillStyle=coat;g.beginPath();g.moveTo(-13,-44-lift);g.lineTo(13,-44-lift);g.lineTo(17,-17);g.lineTo(-17,-17);g.closePath();g.fill();
     g.fillStyle=shirt;g.fillRect(-4,-43-lift,13,25+lift);
     g.strokeStyle='#cfe4ff';g.lineWidth=1;for(let i=0;i<3;i++){g.beginPath();g.ellipse(2,-29,7,2.6,i*1.05,0,7);g.stroke();}
     leg(8,paddle?a.t*9:a.p);
     const hy=-64-lift;
-    for(let i=0;i<14;i++){const n=i*.449;o(Math.cos(n)*27,hy+Math.sin(n)*25,9,9,i%2?'#e4e6fb':'#f4f5ff');}
-    o(0,hy,29,27,'#fff');o(-9,hy-25,10,9,'#fff');o(8,hy-26,11,10,'#f4f5ff');
+    [[-14,-14,9],[-5,-19,8],[-17,-3,7]].forEach(([x,y,r])=>o(x,hy+y,r,r*.9,'#7e4fc4'));
+    g.beginPath();const add=(x,y,r)=>{g.moveTo(x+r,y);g.ellipse(x,y,r,r,0,0,7);};for(let i=0;i<14;i++){const n=i*.449;add(Math.cos(n)*27,hy+Math.sin(n)*25,9);}add(0,hy,28);add(-9,hy-25,10);add(8,hy-26,11);
+    const hg=g.createRadialGradient(-10,hy-14,3,0,hy,40);hg.addColorStop(0,'rgba(255,250,251,.82)');hg.addColorStop(.6,'rgba(255,224,231,.64)');hg.addColorStop(1,'rgba(232,180,204,.82)');g.fillStyle=hg;g.fill();
+    const air=.5+.5*Math.sin(a.t*1.3);if(a.swim){g.fillStyle=`rgba(105,110,255,${air*.3})`;g.fill();}
+    o(-11,hy-22,8,4,'rgba(255,255,255,.75)');
     line('#1565d8',6,[-31,hy-7],[-10,hy-5]);
     [[-16,-14],[-7,-19],[-19,-4]].forEach(([x,y])=>o(x,hy+y,7,6,'#9b7bd8'));
-    const eye=a.t%3.4<.13?1:9;
-    [[2,8],[21,6]].forEach(([x,r])=>{o(x,hy-4,r,eye,'#fff');o(x+2,hy-3,r*.65,eye*.75,'#10214d');if(eye>1)o(x+4,hy-7,2.2,2.2,'#fff');line('#111',3,[x-5,hy-17-(a.hurt?-3:0)],[x+1,hy-20],[x+6,hy-18]);});
+    const eye=a.t%3.4<.13?1:a.swim&&air>.75?4:9;
+    [[2,8],[21,6]].forEach(([x,r])=>{o(x,hy-4,r,eye,'#fff');o(x+2,hy-3,r*.68,eye*.78,'#2e7fe0');o(x+2.5,hy-2.5,r*.4,eye*.48,'#0b1030');o(x,hy,1.3,Math.min(1.3,eye),'#fff');if(eye>1)o(x+4,hy-7,2.2,2.2,'#fff');line('#111',3,[x-5,hy-17-(a.hurt||a.swim?-4:0)],[x+1,hy-20],[x+6,hy-18]);});
     g.strokeStyle='#9fd4ff';g.lineWidth=2.5;g.beginPath();g.roundRect(-9,hy-15,40,22,9);g.stroke();
-    if(a.hurt)o(13,hy+14,5,6,'#2a0610');else{g.fillStyle='#2a0610';g.beginPath();g.arc(13,hy+9,9,0,Math.PI);g.fill();o(14,hy+15,5,3,'#ff4d5e');}
-    if(a.fight){arm(-13,-34,-60);arm(12,44,-46);}else if(a.nofront){}else if(paddle)arm(12,18+Math.cos(an)*24,-40+Math.sin(an)*24);else if(a.win)arm(12,30+br*3,-78);else if(a.wave)arm(12,31+Math.sin(a.t*11)*6,-60);else arm(12,a.air?27:17+sw*20,a.air?-66:-32-sw*9);
+    if(a.swim&&!a.win){o(-2,hy+9,7,6,'#ff9db5');o(27,hy+8,5,5,'#ff9db5');o(13,hy+13,3+Math.abs(Math.sin(a.t*5))*3,3+Math.abs(Math.sin(a.t*5))*4,'#3a0a18');g.strokeStyle='#fff';g.lineWidth=1.5;for(let i=0;i<4;i++){const u=(a.t*.8+i*.25)%1;g.beginPath();g.arc(24+u*16+Math.sin(u*9)*3,hy+10-u*50,2+u*4,0,7);g.stroke();}}
+    else if(a.hurt)o(13,hy+14,5,6,'#2a0610');else{g.fillStyle='#2a0610';g.beginPath();g.arc(13,hy+9,9,0,Math.PI);g.fill();o(14,hy+15,5,3,'#ff4d5e');}
+    if(a.fight){arm(-13,-34,-60);arm(12,44,-46);}else if(a.charge){const q=Math.sin(a.t*55)*2.5*a.charge;arm(12,-22+q,-36+q,1+a.charge*.55);arm(-13,14,-42);}else if(a.nofront){arm(-13,20,-40);}else if(paddle)arm(12,18+Math.cos(an)*24,-40+Math.sin(an)*24);else if(a.win)arm(12,30+br*3,-78);else if(a.wave)arm(12,31+Math.sin(a.t*11)*6,-60);else arm(12,a.air?27:17+sw*20,a.air?-66:-32-sw*9);
     const tri=(c,...q)=>{g.fillStyle=c;g.beginPath();q.forEach((v,i)=>i?g.lineTo(...v):g.moveTo(...v));g.fill();},t=hy-26;
     if(id=='mago'){tri('#5b2a9d',[-24,t+4],[26,t+4],[-6,t-34]);o(-2,t-10,4,4,'#ffd166');}
     if(id=='pirata'){tri('#c1121f',[-28,t+12],[28,t+10],[14,t-6],[-16,t-5]);line('#111',3,[-14,t+14],[30,hy]);o(21,hy-4,8,8,'#111');}
