@@ -304,6 +304,14 @@ canvas.hero{width:110px;height:121px;touch-action:auto;margin:auto;animation:non
 .art{display:flex;flex-direction:column;height:90px;background:#8a1028;border-radius:16px;justify-content:space-between;align-items:center;--p:42px}.art i{width:60%;height:var(--p);background:#f4c430;border-radius:40%}.art i:first-child{border-radius:0 0 50% 50%}.art i:last-child{border-radius:50% 50% 0 0}.art b{position:absolute;margin-top:25px;width:60px;height:40px;border-radius:50%;background:#7fe7ffcc;transition:transform .2s}
 .meter{position:relative;height:26px;background:#0006;border-radius:99px;margin-top:12px;overflow:hidden}.meter s{position:absolute;top:0;bottom:0;background:#2ed573}.meter u{position:absolute;top:0;bottom:0;width:6px;background:#fff}
 #screen-panel.mini{align-items:flex-start}#screen-panel.mini .card{max-height:74dvh}#inflate{z-index:2;font-size:34px}
+#screen-start{background:radial-gradient(circle at 20% 20%,#ff4d6d55 0 60px,transparent 62px),radial-gradient(circle at 85% 75%,#ff4d6d44 0 90px,transparent 92px),linear-gradient(160deg,#8a1538,#1b0a2a)}
+#screen-start .menu{background:none;border:0;box-shadow:none}.menu h1{background:linear-gradient(#fff3a0,#ff9f1c);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 4px 0 #5a0a20);line-height:1.05}
+.menu .play{border-radius:99px;border:4px solid #fff}.menu-grid{grid-template-columns:repeat(4,1fr)!important;gap:8px}.menu-grid .btn{font-size:11px!important;padding:10px 2px!important}
+#toast{background:none!important;border:0!important;color:#fff!important;font-size:14px;text-shadow:0 2px 4px #000,0 0 8px #000}#toast.tip::before{content:'Você sabia?';display:block;color:#ffe17a;font-size:12px}
+.diff{display:grid;gap:10px}.diff button,.map button{border:3px solid #fff4;border-radius:20px;color:#fff;cursor:pointer;background:#1e5f9e}.diff button{display:flex;gap:14px;align-items:center;padding:12px 18px;text-align:left;font-size:19px;font-weight:900}.diff b{font-size:30px}.diff small{display:block;font-size:12px}.diff .d0{background:#17935a}.diff .d2{background:#b3263a}.diff button:disabled,.map button:disabled{filter:grayscale(1);opacity:.55}
+.map{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.map button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 4px;font-weight:800;font-size:12px}.map b{font-size:38px}.map .ok{background:#17935a}.map .now{border-color:#ffd23f;box-shadow:0 0 18px #ffd23f99}#screen-panel .btn.play{flex-basis:100%;font-size:22px}
+.card.clean{background:linear-gradient(170deg,#2b4fc4,#1a1650)!important;border:4px solid #ffd23f!important;color:#fff!important}.clean h2,.clean p{color:#fff!important}.podium{display:flex;justify-content:center;align-items:flex-end}.cup{width:100px}.clean .stars{color:#ffffff33}.stars b{display:inline-block;font-size:46px;margin:0 4px}.stars b.on{color:#ffd23f;text-shadow:0 4px 0 #a86a00;animation:pop .5s both}.pts{font-size:34px;font-weight:900;color:#ffe17a}.pts small{display:block;font-size:12px;color:#fff}.rep dl div{border-color:#fff3}.clean .btn.ghost{background:#ffffff22;color:#fff}
+@media(orientation:landscape) and (max-height:520px){.podium{display:none}.stars b{font-size:34px}.diff{grid-template-columns:repeat(3,1fr)}.diff button{flex-direction:column;text-align:center;font-size:16px;padding:10px 6px}.map b{font-size:28px}}
 </style>
 </head>
 <body>
@@ -344,14 +352,12 @@ canvas.hero{width:110px;height:121px;touch-action:auto;margin:auto;animation:non
         <input type="text" id="player-name-input" placeholder="Seu nome" maxlength="24" aria-label="Seu nome">
         <button class="btn play" onclick="startGame()">▶ JOGAR</button>
         <div class="menu-grid">
-          <button class="btn btn-secondary ctl" onclick="toggleControl()"></button>
-          <button class="btn btn-secondary" onclick="goLandscape()">🔄 Deitar tela</button>
           <button class="btn btn-secondary" onclick="openRanking()">🏆 Ranking</button>
           <button class="btn btn-green" id="install-app" onclick="installApp()">📲 Instalar</button>
         </div>
         <details><summary>Como jogar</summary>Empurre caixas até os botões, use elevadores e pontes, fuja do ácido, acerte as perguntas ❓ para abrir os portões e vença o chefão 👑. Na fase 3, atire com 💥 (teclas J ou X). No computador: setas ou A/D e Espaço.</details>
         <p class="install-note" id="install-help"></p>
-        <p class="install-note">Versão 1.1</p>
+        <p class="install-note">Versão 1.2</p>
       </div>
     </div>
   </div>
@@ -377,8 +383,6 @@ canvas.hero{width:110px;height:121px;touch-action:auto;margin:auto;animation:non
       <div class="btn-row">
         <button class="btn btn-green" onclick="togglePause()">▶ Continuar</button>
         <button class="btn btn-secondary" onclick="restartStage()">🔄 Reiniciar Fase</button>
-        <button class="btn btn-secondary ctl" onclick="toggleControl()"></button>
-        <button class="btn btn-secondary" onclick="goLandscape()">📱 Deitar tela</button>
         <button class="btn btn-danger" onclick="goHome()">🏠 Início</button>
       </div>
     </div>
@@ -457,6 +461,8 @@ canvas.hero{width:110px;height:121px;touch-action:auto;margin:auto;animation:non
     } catch (e) {}
     return [...defaultRanking];
   }
+  var mode=1;
+  function D(){return [{l:5,c:5,v:.75,b:.7},{l:3,c:3,v:1,b:1},{l:2,c:2,v:1.3,b:1.4}][mode];}
   const DB=(window.RANKING_URL||'').replace(/\/+$/,'');
   async function onlineRanking(id,name,pts){const el=document.getElementById(id);if(!DB||!el)return;
     try{const r=await fetch(DB+'/ranking.json?orderBy="score"&limitToLast=20');if(!r.ok)throw 0;
@@ -542,6 +548,7 @@ canvas.hero{width:110px;height:121px;touch-action:auto;margin:auto;animation:non
   ['A artéria pulmonar transporta sangue:','Pobre em oxigênio','Rico em oxigênio','Sem hemácias','Ela leva o sangue do ventrículo direito aos pulmões.'],
   ['Onde as células do sangue são produzidas no adulto?','Medula óssea','Coração','Fígado','A medula óssea vermelha produz as células do sangue.']];
   BANK.push(...[['Quantos átrios tem o coração humano?', 'Dois', 'Um', 'Quatro', 'São o átrio direito e o esquerdo.'], ['Como se chama a contração do coração?', 'Sístole', 'Diástole', 'Digestão', 'Na sístole o sangue é bombeado.'], ['Como se chama o relaxamento do coração?', 'Diástole', 'Sístole', 'Apneia', 'Na diástole as cavidades se enchem.'], ['Qual proteína das hemácias transporta oxigênio?', 'Hemoglobina', 'Insulina', 'Queratina', 'Ela contém ferro.'], ['As veias pulmonares levam sangue:', 'Rico em oxigênio ao átrio esquerdo', 'Pobre em oxigênio aos pulmões', 'Rico em gordura ao fígado', 'Elas voltam dos pulmões.'], ['Qual lado do coração envia sangue aos pulmões?', 'Direito', 'Esquerdo', 'Nenhum', 'O ventrículo direito faz a pequena circulação.'], ['Qual hábito ajuda a proteger o coração?', 'Praticar atividade física', 'Fumar', 'Comer muita fritura', 'Exercício melhora a circulação.'], ['O acúmulo de placas de gordura nas artérias chama-se:', 'Aterosclerose', 'Anemia', 'Miopia', 'As placas estreitam a artéria.'], ['Qual vaso tem a parede mais fina?', 'Capilar', 'Artéria', 'Veia cava', 'Isso facilita as trocas.'], ['Que veias chegam ao átrio direito?', 'Veias cavas', 'Veias pulmonares', 'Artérias coronárias', 'Elas trazem o sangue do corpo.']]);
+  BANK.push(...[['Que cor tem o sangue rico em oxigênio?', 'Vermelho vivo', 'Azul', 'Verde', 'O oxigênio ligado à hemoglobina deixa o sangue mais vivo.'], ['Qual gás as hemácias pegam nos pulmões?', 'Oxigênio', 'Nitrogênio', 'Hélio', 'Ele é levado a todo o corpo.'], ['Qual gás do sangue é eliminado na expiração?', 'Gás carbônico', 'Oxigênio', 'Hidrogênio', 'Ele é produzido pelas células.'], ['Qual órgão filtra o sangue e produz urina?', 'Rim', 'Pulmão', 'Estômago', 'Os rins retiram resíduos do sangue.'], ['Como se chama o músculo do coração?', 'Miocárdio', 'Diafragma', 'Bíceps', 'É ele que se contrai a cada batida.'], ['Qual membrana envolve o coração?', 'Pericárdio', 'Pleura', 'Meninge', 'Ela protege o coração.'], ['Quais artérias irrigam o próprio coração?', 'Coronárias', 'Carótidas', 'Renais', 'O músculo cardíaco também precisa de sangue.'], ['Qual valva fica entre o átrio e o ventrículo esquerdos?', 'Mitral', 'Tricúspide', 'Pulmonar', 'Também é chamada de bicúspide.'], ['Qual valva fica entre o átrio e o ventrículo direitos?', 'Tricúspide', 'Mitral', 'Aórtica', 'Ela tem três partes.'], ['A grande circulação termina em qual cavidade?', 'Átrio direito', 'Átrio esquerdo', 'Ventrículo esquerdo', 'O sangue volta pelas veias cavas.'], ['A pequena circulação termina em qual cavidade?', 'Átrio esquerdo', 'Átrio direito', 'Ventrículo direito', 'O sangue volta dos pulmões.'], ['Qual tipo é o doador universal de hemácias?', 'O negativo', 'AB positivo', 'A positivo', 'Suas hemácias não têm antígenos A, B nem Rh D.'], ['Qual tipo é o receptor universal de hemácias?', 'AB positivo', 'O negativo', 'B negativo', 'Não tem anticorpos contra A, B ou Rh D.'], ['Como se chama a parte líquida do sangue?', 'Plasma', 'Medula', 'Bile', 'As células circulam mergulhadas nele.'], ['Que mineral faz parte da hemoglobina?', 'Ferro', 'Sódio', 'Iodo', 'O ferro se liga ao oxigênio.'], ['A falta de hemoglobina no sangue é chamada de:', 'Anemia', 'Miopia', 'Asma', 'Pode causar cansaço e palidez.'], ['A pressão arterial alta se chama:', 'Hipertensão', 'Hipotermia', 'Hipoglicemia', 'Ela deve ser acompanhada por um médico.'], ['O pulso que sentimos no punho vem de:', 'Uma artéria', 'Uma veia', 'Um osso', 'É a onda de cada batida.'], ['Quais células produzem anticorpos?', 'Linfócitos', 'Hemácias', 'Plaquetas', 'São um tipo de glóbulo branco.'], ['Qual proteína forma a rede do coágulo?', 'Fibrina', 'Amilase', 'Melanina', 'Ela prende células e fecha o ferimento.'], ['Para que servem as válvulas das veias das pernas?', 'Ajudar o sangue a subir', 'Produzir plaquetas', 'Filtrar gordura', 'Elas impedem o refluxo.'], ['Que sistema recolhe o excesso de líquido dos tecidos?', 'Linfático', 'Digestório', 'Esquelético', 'Ele devolve o líquido ao sangue.'], ['Quanto sangue tem, em média, um adulto?', 'Cerca de 5 litros', 'Cerca de 1 litro', 'Cerca de 20 litros', 'Varia com o tamanho da pessoa.'], ['Quando fazemos exercício, os batimentos em geral:', 'Aumentam', 'Param', 'Não mudam', 'Os músculos precisam de mais oxigênio.']]);
   let deck=[];
   const mix=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
   function ask(){if(!deck.length)deck=mix([...BANK]);const [q,a,b,c,why]=deck.pop(),o=mix([a,b,c]);
@@ -559,7 +566,7 @@ canvas.hero{width:110px;height:121px;touch-action:auto;margin:auto;animation:non
     document.getElementById('hud-stage').textContent = `Fase ${stageIdx + 1}/${stages.length}`;
     document.getElementById('hud-stars').textContent = stars;
     document.getElementById('hud-score').textContent = score;
-    document.getElementById('hud-lives').innerHTML=[0,1,2].map(i=>`<svg class="heart ${i<lives?'on':''}" viewBox="0 0 32 30"><path d="M16 28C-6 14 4-4 16 7 28-4 38 14 16 28Z" fill="${i<lives?'#ff2e63':'#41495e'}" stroke="#fff" stroke-width="2.5"/><circle cx="9" cy="9" r="2.5" fill="#fff" opacity=".8"/></svg>`).join('');
+    document.getElementById('hud-lives').innerHTML=Array.from({length:D().l},(_,i)=>i).map(i=>`<svg class="heart ${i<lives?'on':''}" viewBox="0 0 32 30"><path d="M16 28C-6 14 4-4 16 7 28-4 38 14 16 28Z" fill="${i<lives?'#ff2e63':'#41495e'}" stroke="#fff" stroke-width="2.5"/><circle cx="9" cy="9" r="2.5" fill="#fff" opacity=".8"/></svg>`).join('');
 
     
   }
@@ -568,7 +575,7 @@ canvas.hero{width:110px;height:121px;touch-action:auto;margin:auto;animation:non
     const C={...t,platforms:[],platelets:[],hazards:[],acid:[],buttons:[],crates:[],doors:[],flows:[],blocks:[],items:[],spikes:[],targets:[],ammo:[],bad:[],pads:[],zips:[],perks:[]};let secret=0;let x=0,n=0,gap=0;
     const pf=(a,y,w,o)=>{const p={x:a,y,w,h:y>=520?120:30,bx:a,by:y,...o};C.platforms.push(p);return p;};
     const coin=(a,y,n)=>{for(let i=0;i<n;i++)C.platelets.push({x:a+i*55,y,type:i%3==2?'large':'normal'});};
-    const foe=(a,w)=>{const k=['germ','hop','fly'][C.hazards.length%3];C.hazards.push({k:t.water?'fly':k,x:a+w/2,y:492,w:40,h:30,minX:a,maxX:a+w,dir:1,speed:70+t.hp*12});};
+    const foe=(a,w)=>{const k=['germ','hop','fly'][C.hazards.length%3];C.hazards.push({k:t.water?'fly':k,x:a+w/2,y:492,w:40,h:30,minX:a,maxX:a+w,dir:1,speed:(70+t.hp*12)*D().v});};
     const door=(a,o)=>{const d=pf(a,-600,40,{wall:true,...o});d.h=1120;C.doors.push(d);return d;};
     [...t.seq].forEach((c,i)=>{
       if(c=='f'){pf(x,520,560);if(i%4==0)C.perks.push({x:x+275,y:320,k:'info'});pf(x+200,410,150);coin(x+220,370,3);coin(x+40,470,2);if(i)foe(x+260,260);if(n++==1)C.blocks.push({x:x+120,y:390,w:40,h:40,k:t.water?'mag':'star'});x+=560;}
@@ -598,14 +605,14 @@ canvas.hero{width:110px;height:121px;touch-action:auto;margin:auto;animation:non
       if(c=='q'){pf(x,520,500);door(x+300,{quiz:ask()});x+=500;}
     });
     for(const p of C.platforms.filter(p=>p.y==520&&!p.wall&&!p.bridge&&!p.lift&&p.x>0&&p.w>=500)){
-      const add=(a,k)=>C.hazards.push({k,x:a,y:490,w:40,h:30,minX:a-20,maxX:a+200,dir:1,speed:55+t.hp*12,hp:1,cd:1,o:a});
+      const add=(a,k)=>C.hazards.push({k,x:a,y:490,w:40,h:30,minX:a-20,maxX:a+200,dir:1,speed:(55+t.hp*12)*D().v,hp:1,cd:1,o:a});
       add(p.x+60,'virus');if(t.hp==3||p.w>=700)add(p.x+p.w-220,'bact');}
     pf(x,520,1100);pf(x+250,400,130);pf(x+650,400,130);
-    C.boss={x:x+700,y:415,w:110,h:105,hp:t.bhp||t.hp,max:t.bhp||t.hp,vy:0,cool:2,hit:0,name:t.boss,start:x+80,end:x+900,shots:[]};
+    C.boss={x:x+700,y:415,w:110,h:105,hp:Math.round((t.bhp||t.hp)*D().b),max:Math.round((t.bhp||t.hp)*D().b),vy:0,cool:2,hit:0,name:t.boss,start:x+80,end:x+900,shots:[]};
     door(x+920,{boss:C.boss});C.goalX=x+1030;C.goalY=430;C.width=x+1100;return C;
   }
   let chances=3;
-  function loadStage(idx){chances=3;
+  function loadStage(idx){chances=D().c;
     stageIdx=idx;currentStage=build(stages[idx]);
     Object.assign(player,{x:80,y:430,vx:0,vy:0,invuln:1,ground:null,onGround:false});camX=camY=0;
     Object.assign(player,{star:0,mag:0});stat={kill:0,dmg:0,time:0};snap={score,stars,sizes:[...collectedSizes],c:quizCorrect,t:quizTotal};safe={x:80,y:430};check=safe;hurt=false;
@@ -615,7 +622,7 @@ canvas.hero{width:110px;height:121px;touch-action:auto;margin:auto;animation:non
   let stat,jumped=false,snap,safe,check,hurt,coyote=0,buffer=0,held=false,clock=0,camY=0,fx=[],toastT;
   const intro=i=>['Derrote o Rei Gordura! Bata nos blocos ❓ para ganhar poderes.','Toque em PULAR para nadar. Desvie dos coágulos, correntes e toxinas.','Use os anticorpos 💥 para atirar em inimigos, alvos, paredes e no Conde!'][i];
   const toast=document.createElement('div');toast.id='toast';document.getElementById('game-wrapper').append(toast);
-  function say(t){toast.textContent=t;toast.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>toast.style.opacity=0,3500);}
+  function say(t,tip){toast.className=tip?'tip':'';toast.textContent=t;toast.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>toast.style.opacity=0,tip?6000:2200);}
   function unclog(d){state='mini';keys.left=keys.right=keys.jump=keys.fire=false;keys.axis=0;let n=0,pos=0,last=performance.now(),dir=1,zone=.3;
     panel(`<h2>🎈 Salve a artéria!</h2><p>Você vai fazer uma angioplastia: infle o balão quando o marcador estiver no verde.</p><div class="art"><i></i><b></b><i></i></div><div class="meter"><s></s><u></u></div><p id="mtxt">Acertos 0/3</p>`,[]);
     const ib=document.createElement('button'),jr=document.getElementById('btn-jump').getBoundingClientRect();ib.id='inflate';ib.className='ctrl-btn ctrl-jump';ib.textContent='🎈';ib.setAttribute('aria-label','Inflar balão');scr.classList.add('mini');scr.append(ib);
@@ -626,7 +633,7 @@ canvas.hero{width:110px;height:121px;touch-action:auto;margin:auto;animation:non
       if(n==3){d.clog.hp=0;score+=300;scr.classList.add('hidden');scr.classList.remove('mini');ib.remove();state='play';ach('clog');say('Stent colocado, o sangue voltou a fluir! +300');updateHUD();}};
     draw();requestAnimationFrame(tick);}
   addEventListener('keydown',e=>{if(state=='mini'&&e.code=='Space'&&!e.repeat){e.preventDefault();document.getElementById('inflate').click();}});
-  const FACTS=['O coração bate cerca de 100 mil vezes por dia.','O polvo tem três corações e sangue azul.','Uma hemácia vive cerca de 120 dias.','As hemácias humanas maduras não têm núcleo.','O som do coração vem das válvulas se fechando.','A girafa precisa de pressão alta para o sangue chegar à cabeça.','O coração da baleia-azul é maior que uma pessoa encolhida.','Lagostas urinam pela cara. Não é sangue, mas você precisava saber.','Uma gota de sangue tem milhões de hemácias.'];
+  const FACTS=['O coração do bebê começa a bater poucas semanas após a fecundação.', 'Um adulto tem em média cerca de 5 litros de sangue.', 'Mais da metade do sangue é plasma.', 'As plaquetas vivem cerca de 7 a 10 dias.', 'A medula óssea fabrica cerca de 2 milhões de hemácias por segundo.', 'O coração tem um marca-passo natural, o nó sinoatrial.', 'Exercício físico deixa o músculo do coração mais eficiente.', 'O caranguejo-ferradura tem sangue azul.', 'Há peixes da Antártida com sangue quase transparente.', 'As minhocas têm vários arcos que funcionam como corações.', 'O baço retira hemácias velhas de circulação.', 'Seu coração tem mais ou menos o tamanho da sua mão fechada.', 'Karl Landsteiner descobriu os grupos ABO por volta de 1900.', 'William Harvey descreveu a circulação do sangue em 1628.','O coração bate cerca de 100 mil vezes por dia.','O polvo tem três corações e sangue azul.','Uma hemácia vive cerca de 120 dias.','As hemácias humanas maduras não têm núcleo.','O som do coração vem das válvulas se fechando.','A girafa precisa de pressão alta para o sangue chegar à cabeça.','O coração da baleia-azul é maior que uma pessoa encolhida.','Lagostas urinam pela cara. Não é sangue, mas você precisava saber.','Uma gota de sangue tem milhões de hemácias.'];
   function kill(){stat.kill++;ACH.k++;ach('kill');if(ACH.k>=30)ach('kill30');}
   function burst(x,y,c,t){for(let i=0;i<10;i++)fx.push({x,y,vx:(Math.random()-.5)*240,vy:-Math.random()*220,l:.6,c});if(t)fx.push({x,y:y-20,vx:0,vy:-50,l:.9,c,t});}
   const flat=()=>matchMedia('(orientation:portrait) and (pointer:coarse)').matches&&!document.body.classList.contains('upright');
@@ -636,7 +643,7 @@ canvas.hero{width:110px;height:121px;touch-action:auto;margin:auto;animation:non
     playerName = inp || 'Cientista Explorador';
     localStorage.setItem(NAME_KEY, playerName);
 
-    score = 0; stars = 0; lives = 3; quizCorrect = 0; quizTotal = 0;
+    score = 0; stars = 0; lives=D().l; quizCorrect = 0; quizTotal = 0;
     collectedSizes = [6, 6, 6];
     loadStage(0);
 
@@ -668,7 +675,7 @@ canvas.hero{width:110px;height:121px;touch-action:auto;margin:auto;animation:non
   };
 
   window.restartStage = function() {
-    lives = 3;
+    lives=D().l;
     rewind();
     loadStage(stageIdx);
     state = 'play';
@@ -722,7 +729,7 @@ canvas.hero{width:110px;height:121px;touch-action:auto;margin:auto;animation:non
   }
 
   window.closeQuiz = function() {
-    if(!chances){rewind();lives=3;loadStage(stageIdx);}
+    if(!chances){rewind();lives=D().l;loadStage(stageIdx);}
     document.getElementById('screen-quiz').classList.add('hidden');
     state = 'play';
   };
@@ -782,7 +789,7 @@ canvas.hero{width:110px;height:121px;touch-action:auto;margin:auto;animation:non
   joy.addEventListener('pointerdown',e=>{joy.setPointerCapture(e.pointerId);move(e);});
   joy.addEventListener('pointermove',e=>{if(joy.hasPointerCapture(e.pointerId))move(e);});
   ['pointerup','pointercancel','lostpointercapture'].forEach(n=>joy.addEventListener(n,()=>{keys.axis=0;knob.style.transform='';}));
-  let analog=localStorage.getItem('correria_ctl')!=='btn';
+  let analog=true;
   function applyControl(){pad.style.display=analog?'none':'flex';joy.style.display=analog?'block':'none';keys.axis=0;document.querySelectorAll('.ctl').forEach(b=>b.textContent=analog?'🕹️ Analógico':'◀▶ Botões');}
   window.toggleControl=()=>{analog=!analog;localStorage.setItem('correria_ctl',analog?'joy':'btn');applyControl();};
   applyControl();
@@ -855,7 +862,7 @@ canvas.hero{width:110px;height:121px;touch-action:auto;margin:auto;animation:non
       if(P.ground===p){P.x+=nx-p.x;P.y+=ny-p.y;}p.x=nx;p.y=ny;}
     stat.time+=dt;P.star=Math.max(0,P.star-dt);P.mag=Math.max(0,P.mag-dt);P.idle=P.vx||!P.onGround?0:(P.idle||0)+dt;
     for(const k of C.perks)if(!k.got&&Math.hypot(P.x+18-k.x,P.y+24-k.y)<44){k.got=1;beep(990,.25,'triangle');burst(k.x,k.y,'#fff');
-      if(k.k=='info')say('💡 '+FACTS[Math.random()*FACTS.length|0]);else if(k.k=='heart'){if(lives<3)lives++;else score+=200;say('❤️ Vida secreta!');}else{chances=Math.min(5,chances+1);say('❓ +1 chance nas perguntas!');}updateHUD();}
+      if(k.k=='info')say(FACTS[Math.random()*FACTS.length|0],1);else if(k.k=='heart'){if(lives<D().l)lives++;else score+=200;say('❤️ Vida secreta!');}else{chances=Math.min(5,chances+1);say('❓ +1 chance nas perguntas!');}updateHUD();}
     if(P.zip){const z=P.zip;P.zt+=dt*330/Math.hypot(z.x2-z.x1,z.y2-z.y1);P.x=z.x1+(z.x2-z.x1)*P.zt-18;P.y=z.y1+(z.y2-z.y1)*P.zt+4;P.vx=P.vy=0;
       for(const c of C.platelets)if(!c.collected&&Math.hypot(P.x+18-c.x,P.y+24-c.y)<60){c.collected=true;score+=25;SAVE.coins++;}
       if(P.zt>=1||keys.jump&&!held){P.zip=null;P.vy=-300;P.vx=200;updateHUD();}held=keys.jump;return;}
@@ -924,22 +931,22 @@ canvas.hero{width:110px;height:121px;touch-action:auto;margin:auto;animation:non
     for(const o of B.shots){o.x+=o.v*dt;o.l-=dt;if(!P.invuln&&hit(P,o)){o.l=0;loseLife();return;}}
     B.shots=B.shots.filter(o=>o.l>0);
     for(const d of C.doors)if(d.quiz&&!d.quiz.answered&&P.x+P.w>d.x-8&&P.x<d.x){P.x=d.x-P.w-10;P.vx=0;openQuiz(d.quiz);return;}
-    for(const d of C.doors)if(d.quiz&&d.quiz.answered&&P.x>d.x+40&&check.x<d.x){check={x:d.x+60,y:430};say('Ponto de controle salvo!');}
+    for(const d of C.doors)if(d.quiz&&d.quiz.answered&&P.x>d.x+40&&check.x<d.x){check={x:d.x+60,y:430};say('Checkpoint');}
     if(cx>C.goalX-30&&B.hp<=0){report();}
   }
   function report(){const C=currentStage;{const n=1+(C.platelets.filter(c=>c.collected).length>=C.platelets.length*.8?1:0)+(hurt?0:1);stars+=n;score+=100*n;
       state='report';keys.left=keys.right=keys.jump=false;keys.axis=0;const last=stageIdx==stages.length-1;
       const got=C.platelets.filter(c=>c.collected).length,errs=(quizTotal-snap.t)-(quizCorrect-snap.c);
       ach('boss'+stageIdx);if(!stat.dmg)ach('nodmg');if(!errs)ach('noerr');if(got==C.platelets.length)ach('all');
-      panel(`<div class="rep"><canvas class="hero win" width="200" height="220"></canvas><p class="stars">${'★'.repeat(n)}<span>${'★'.repeat(3-n)}</span></p><h2>Fase concluída!</h2><p>Muito bem, ${escapeHtml(playerName)}.</p>
-      <dl>${[['Plaquetas',got+'/'+C.platelets.length],['Erros nas perguntas',errs],['Inimigos vencidos',stat.kill],['Tempo',Math.floor(stat.time/60)+':'+String(Math.floor(stat.time%60)).padStart(2,'0')],['Pontos',score]].map(([l,v])=>`<div><dt>${l}</dt><dd>${v}</dd></div>`).join('')}</dl></div>`,
-      [[last?'Ver resultado final':'Próxima fase','main',()=>{if(last)finishGame();else{loadStage(stageIdx+1);state='play';}}],['Refazer','ghost',()=>{rewind();lives=3;loadStage(stageIdx);state='play';}],['Sair','ghost',()=>goHome()]]);
+      panel(`<div class="rep"><div class="podium"><svg viewBox="0 0 100 100" class="cup"><path d="M28 16H14c0 20 8 28 20 28M72 16h14c0 20-8 28-20 28" fill="none" stroke="#ffb300" stroke-width="7"/><path d="M26 8h48v28c0 18-10 28-24 28S26 54 26 36Z" fill="#ffd23f" stroke="#b97800" stroke-width="3"/><path d="M44 62h12v16H44Z" fill="#ffb300"/><rect x="28" y="76" width="44" height="14" rx="4" fill="#8a4b12"/><path d="M50 18l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1Z" fill="#fff"/></svg><canvas class="hero win" width="200" height="220"></canvas></div><p class="stars">${[0,1,2].map(i=>`<b class="${i<n?'on':''}" style="animation-delay:${.2+i*.25}s">★</b>`).join('')}</p><div class="pts">${score}<small>pontos</small></div><h2>Fase concluída!</h2><p>Muito bem, ${escapeHtml(playerName)}.</p>
+      <dl>${[['Plaquetas',got+'/'+C.platelets.length],['Erros nas perguntas',errs],['Inimigos vencidos',stat.kill],['Tempo',Math.floor(stat.time/60)+':'+String(Math.floor(stat.time%60)).padStart(2,'0')]].map(([l,v])=>`<div><dt>${l}</dt><dd>${v}</dd></div>`).join('')}</dl></div>`,
+      [[last?'Ver resultado final':'Próxima fase','main',()=>{if(last)finishGame();else{loadStage(stageIdx+1);state='play';}}],['Refazer','ghost',()=>{rewind();lives=D().l;loadStage(stageIdx);state='play';}],['Mapa','ghost',()=>{saveRanking({name:playerName,score,stars,acc:quizTotal?Math.round(quizCorrect/quizTotal*100):100,date:new Date().toLocaleDateString('pt-BR')});goHome();map();}]]);
       scr.firstChild.classList.add('clean');}
   }
   function loseLife(fell){
     lives--;hurt=true;stat.dmg++;beep(160,.25,'sawtooth');const C=currentStage;C.boss.shots=[];
     let to=fell?safe:null;
-    if(lives<=0){lives=3;to=check;say('Voltando ao ponto de controle!');}
+    if(lives<=0){lives=D().l;to=check;say('Voltando ao ponto de controle!');}
     if(to)Object.assign(player,{x:to.x,y:to.y,vx:0,vy:0,ground:null});else{player.vy=-300;player.vx=-player.facing*220;}
     player.invuln=2;updateHUD();
   }
@@ -1006,6 +1013,7 @@ canvas.hero{width:110px;height:121px;touch-action:auto;margin:auto;animation:non
     const P=player;if(P.star){ctx.globalAlpha=.6;oval(P.x+18,P.y,52,62,`hsl(${t*500%360},100%,65%)`);ctx.globalAlpha=1;}
     ctx.save();ctx.translate(P.x+18,P.y+49);ctx.scale(P.facing,1);if(C.water&&!P.onGround){ctx.translate(0,-45);ctx.rotate(Math.abs(P.vx)>30?.85:.25+Math.sin(t*2)*.1);ctx.translate(0,45);if(Math.random()<.2)fx.push({x:P.x+18-P.facing*30,y:P.y+20,vx:0,vy:-60,l:1,b:1});}
     ctx.globalAlpha=!P.star&&P.invuln&&Math.floor(P.invuln*12)%2?.45:1;
+    if(P.onGround&&Math.abs(P.vx)>180){ctx.rotate(.14);if(Math.random()<.25)fx.push({x:P.x+18-P.facing*20,y:P.y+46,vx:-P.facing*60,vy:-60,l:.3,c:'#ffffff99'});}
     drawHero(ctx,{t,p:P.anim,run:P.onGround&&Math.abs(P.vx)>25,air:!P.onGround,wave:P.idle>2.5,hurt:!P.star&&P.invuln>1.2,swim:C.water});ctx.restore();
     fx=fx.filter(f=>(f.l-=fdt)>0);for(const f of fx){f.x+=f.vx*fdt;f.y+=f.vy*fdt;if(f.t)text(f.t,f.x,f.y,18,f.c);else if(f.b){ctx.strokeStyle='#ffd9df';ctx.lineWidth=2;ctx.beginPath();ctx.arc(f.x+Math.sin(f.l*9)*4,f.y,5,0,7);ctx.stroke();}else{f.vy+=600*fdt;oval(f.x,f.y,3,3,f.c);}}
     ctx.restore();
@@ -1017,13 +1025,13 @@ canvas.hero{width:110px;height:121px;touch-action:auto;margin:auto;animation:non
     const line=(c,w,...q)=>{g.strokeStyle=c;g.lineWidth=w;g.lineCap=g.lineJoin='round';g.beginPath();q.forEach((v,i)=>i?g.lineTo(...v):g.moveTo(...v));g.stroke();};
     const sw=a.run?Math.sin(a.p):a.swim&&a.air?Math.sin(a.t*9)*.7:0,br=Math.sin(a.t*3),lift=a.run?Math.abs(sw)*4:br;
     const paddle=a.swim&&a.air,an=a.t*8;
-    const leg=(x,d)=>{const fx=x+d*13+(a.air?x:0),fy=-4-(a.run?Math.max(0,d)*9:a.air?8:0);line(limb,9,[x,-20],[x+d*5+3,-12],[fx,fy]);o(fx+4,fy,11,7,limb);o(fx+6,fy+4,11,3,'#fff');o(fx+3,fy-1,3,2,'#fff');};
-    const arm=(x,hx,hy)=>{line('#e9ecff',9,[x,-36-lift],[(x+hx)/2,(hy-36)/2],[hx,hy]);o(hx,hy,8,8,limb);o(hx+3,hy-3,3,3,'#5b9bff');};
-    leg(-7,-sw);arm(-13,paddle?-20+Math.cos(an+3)*24:-27-sw*9,paddle?-40+Math.sin(an+3)*24:a.air?-52:-26+sw*5);
+    const leg=(x,ph)=>{const fx=paddle?x+Math.sin(ph)*8:x+(a.run?Math.cos(ph)*17:a.air?x:0),fy=-4-(a.run?Math.max(0,Math.sin(ph))*15:a.air?9:0);line(limb,9,[x,-20],[(x+fx)/2+(a.run?8:3),(fy-20)/2],[fx,fy]);o(fx+4,fy,11,7,limb);o(fx+6,fy+4,11,3,'#fff');o(fx+3,fy-1,3,2,'#fff');};
+    const arm=(x,hx,hy)=>{line('#e9ecff',9,[x,-36-lift],[(x+hx)/2-(a.run?7:0),(hy-36)/2+(a.run?6:0)],[hx,hy]);o(hx,hy,8,8,limb);o(hx+3,hy-3,3,3,'#5b9bff');};
+    leg(-7,paddle?a.t*9+3:a.p+3.14);arm(-13,paddle?-20+Math.cos(an+3)*24:-24-sw*18,paddle?-40+Math.sin(an+3)*24:a.air?-52:-26+sw*5);
     g.fillStyle=coat;g.beginPath();g.moveTo(-13,-44-lift);g.lineTo(13,-44-lift);g.lineTo(17,-17);g.lineTo(-18-(a.run?14:4),-13+br*3);g.closePath();g.fill();
     g.fillStyle=shirt;g.fillRect(-4,-43-lift,13,25+lift);
     g.strokeStyle='#cfe4ff';g.lineWidth=1;for(let i=0;i<3;i++){g.beginPath();g.ellipse(2,-29,7,2.6,i*1.05,0,7);g.stroke();}
-    leg(8,sw);
+    leg(8,paddle?a.t*9:a.p);
     const hy=-64-lift;
     for(let i=0;i<14;i++){const n=i*.449;o(Math.cos(n)*27,hy+Math.sin(n)*25,9,9,i%2?'#e4e6fb':'#f4f5ff');}
     o(0,hy,29,27,'#fff');o(-9,hy-25,10,9,'#fff');o(8,hy-26,11,10,'#f4f5ff');
@@ -1032,7 +1040,7 @@ canvas.hero{width:110px;height:121px;touch-action:auto;margin:auto;animation:non
     [[2,8],[21,6]].forEach(([x,r])=>{o(x,hy-4,r,eye,'#fff');o(x+2,hy-3,r*.65,eye*.75,'#10214d');if(eye>1)o(x+4,hy-7,2.2,2.2,'#fff');line('#111',3,[x-5,hy-17-(a.hurt?-3:0)],[x+1,hy-20],[x+6,hy-18]);});
     g.strokeStyle='#9fd4ff';g.lineWidth=2.5;g.beginPath();g.roundRect(-9,hy-15,40,22,9);g.stroke();
     if(a.hurt)o(13,hy+14,5,6,'#2a0610');else{g.fillStyle='#2a0610';g.beginPath();g.arc(13,hy+9,9,0,Math.PI);g.fill();o(14,hy+15,5,3,'#ff4d5e');}
-    if(paddle)arm(12,18+Math.cos(an)*24,-40+Math.sin(an)*24);else if(a.win)arm(12,30+br*3,-78);else if(a.wave)arm(12,31+Math.sin(a.t*11)*6,-60);else arm(12,a.air?27:23+sw*11,a.air?-66:-30-sw*6);
+    if(paddle)arm(12,18+Math.cos(an)*24,-40+Math.sin(an)*24);else if(a.win)arm(12,30+br*3,-78);else if(a.wave)arm(12,31+Math.sin(a.t*11)*6,-60);else arm(12,a.air?27:17+sw*20,a.air?-66:-32-sw*9);
     const tri=(c,...q)=>{g.fillStyle=c;g.beginPath();q.forEach((v,i)=>i?g.lineTo(...v):g.moveTo(...v));g.fill();},t=hy-26;
     if(id=='mago'){tri('#5b2a9d',[-24,t+4],[26,t+4],[-6,t-34]);o(-2,t-10,4,4,'#ffd166');}
     if(id=='pirata'){tri('#c1121f',[-28,t+12],[28,t+10],[14,t-6],[-16,t-5]);line('#111',3,[-14,t+14],[30,hy]);o(21,hy-4,8,8,'#111');}
@@ -1079,9 +1087,18 @@ canvas.hero{width:110px;height:121px;touch-action:auto;margin:auto;animation:non
   setInterval(()=>{for(const c of document.querySelectorAll('canvas.hero'))if(c.offsetParent){const g=c.getContext('2d'),t=performance.now()/1000;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.width,c.height);g.setTransform(2,0,0,2,c.width/2,c.height-12);drawHero(g,{skin:c.dataset.skin,t,p:0,wave:!c.classList.contains('win'),win:c.classList.contains('win')});}},50);
   const rot=document.createElement('div');rot.id='rotate';rot.innerHTML='<p>📱↻<br>Vire o celular de lado<br><small>(desative o bloqueio de rotação)</small></p><button class="btn">Jogar em pé</button>';
   document.body.append(rot);rot.querySelector('button').onclick=()=>document.body.classList.add('upright');
-  const go=window.startGame;window.startGame=async()=>{go();state='story';
-    panel(`<canvas class="hero" width="200" height="220"></canvas><h2>A missão de Leuco</h2><p>Você é <b>Leuco</b>, um glóbulo branco. O Rei Gordura e sua turma estão entupindo as artérias, e o corpo está ficando sem fôlego!</p><p>Atravesse o sistema circulatório, desentupa o caminho e salve o coração.</p>`,[['Começar missão ▶','btn-green',()=>{state='play';ach('start');say(intro(0));}]]);
-    try{await document.documentElement.requestFullscreen();await screen.orientation.lock('landscape');}catch(e){}};
+  const go=window.startGame;
+  function play(L){go();if(L)loadStage(L);
+    if(!SAVE.seen){state='story';panel(`<canvas class="hero" width="200" height="220"></canvas><h2>A missão de Leuco</h2><p>Você é <b>Leuco</b>, um glóbulo branco. A turma da gordura está entupindo as artérias! Atravesse o sistema circulatório e salve o coração.</p>`,[['Começar missão ▶','btn-green',()=>{SAVE.seen=1;save();state='play';ach('start');}]]);}else ach('start');
+    (async()=>{try{await document.documentElement.requestFullscreen();await screen.orientation.lock('landscape');}catch(e){}})();}
+  const done=i=>!!ACH.u['boss'+i];
+  function pick(sel,fn){scr.querySelectorAll(sel).forEach(b=>b.onclick=()=>{scr.classList.add('hidden');fn(+b.dataset.i);});}
+  function levels(){panel(`<h2>Escolha a dificuldade</h2><div class="diff">${[['😊','Fácil','5 vidas, inimigos lentos'],['😎','Normal','3 vidas'],['🔥','Difícil',done(2)?'2 vidas, inimigos rápidos':'🔒 Zere o jogo para liberar']].map(([e,n,d],i)=>`<button class="d${i}" data-i="${i}" ${i==2&&!done(2)?'disabled':''}><b>${e}</b><span>${n}<small>${d}</small></span></button>`).join('')}</div>`,[['Voltar','btn-secondary',()=>{}]]);
+    pick('.diff button',i=>{mode=i;map();});}
+  function map(){let next=[0,1,2].find(i=>!done(i));if(next===undefined)next=0;
+    panel(`<h2>Fases</h2><div class="map">${stages.map((f,i)=>{const open=i==0||done(i-1);return `<button data-i="${i}" class="${done(i)?'ok':i==next?'now':''}" ${open?'':'disabled'}><b>${open?['🩸','🌊','❤️'][i]:'🔒'}</b><span>${i+1}. ${f.name}</span><small>${done(i)?'★ Concluída':open?'Jogar':'Bloqueada'}</small></button>`;}).join('')}</div>`,[['▶ CONTINUAR','btn-green play',()=>play(next)],['Voltar','btn-secondary',levels]]);
+    pick('.map button',play);}
+  window.startGame=levels;
 
   requestAnimationFrame(loop);
 })();

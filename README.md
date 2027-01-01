@@ -1,4 +1,4 @@
-# Leuco: Correria nas Veias — V1.1
+# Leuco: Correria nas Veias — V1.2
 Jogo educativo sobre o sistema circulatório.
 
 ## Regras para as próximas atualizações
