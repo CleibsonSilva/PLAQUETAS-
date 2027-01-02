@@ -1,0 +1,29 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Controle — Correria nas Veias</title>
+<style>*{box-sizing:border-box;user-select:none;-webkit-user-select:none}html,body{margin:0;height:100%;overflow:hidden;background:#2a0a3a;color:#fff;font-family:sans-serif;touch-action:none}
+#st{position:fixed;top:10px;left:0;right:0;text-align:center;font-weight:800;padding:0 12px}
+#joy{position:fixed;left:max(28px,8vw);bottom:18vh;width:160px;height:160px;border-radius:50%;background:#10304c;border:4px solid #b6eaff;touch-action:none}#joy i{position:absolute;left:44px;top:44px;width:64px;height:64px;border-radius:50%;background:#fff;pointer-events:none}
+#jp{position:fixed;right:max(28px,8vw);bottom:20vh;width:130px;height:130px;border-radius:50%;border:4px solid #fff;background:#12a150;color:#fff;font-size:44px;touch-action:none}#jp.on{transform:scale(.92);background:#ffb703}
+#re{display:none;position:fixed;left:50%;top:70px;transform:translateX(-50%);padding:10px 20px;border-radius:99px;border:0;font-weight:800}</style></head><body>
+<div id="st">Conectando…</div><button id="re" onclick="location.reload()">Tentar de novo</button><div id="joy"><i></i></div><button id="jp" aria-label="Pular">▲</button>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+const $=id=>document.getElementById(id),say=(t,retry)=>{$('st').textContent=t;$('re').style.display=retry?'block':'none';};
+const code=(new URLSearchParams(location.search).get('sala')||'').toUpperCase().replace(/[^A-Z0-9]/g,'');let conn,x=0,j=false;
+const send=()=>{if(conn&&conn.open)conn.send({x,j});};
+if(!code)say('Abra este controle pelo QR Code mostrado no jogo.');
+else if(!window.Peer)say('Não foi possível carregar a conexão. Confira a internet.',1);
+else{const peer=new Peer();
+  peer.on('open',()=>{conn=peer.connect('correria-veias-'+code);
+    conn.on('open',()=>{say('Conectado! Você é o Jogador 2 🟥');setInterval(send,150);});
+    conn.on('close',()=>say('Conexão encerrada.',1));});
+  peer.on('error',e=>say(e.type=='peer-unavailable'?'Sala não encontrada. Leia o QR Code de novo.':'Não conectou. A rede pode estar bloqueando.',1));
+  setTimeout(()=>{if(!conn||!conn.open)say('Demorando demais. A rede pode estar bloqueando.',1);},15000);}
+const joy=$('joy'),knob=joy.firstChild;
+const move=e=>{const r=joy.getBoundingClientRect();let v=(e.clientX-r.left-r.width/2)/(r.width*.35);v=Math.max(-1,Math.min(1,v));knob.style.transform=`translateX(${v*44}px)`;x=Math.abs(v)<.18?0:v;send();};
+const stop=()=>{x=0;knob.style.transform='';send();};
+joy.onpointerdown=e=>{joy.setPointerCapture(e.pointerId);move(e);};joy.onpointermove=e=>{if(joy.hasPointerCapture(e.pointerId))move(e);};joy.onpointerup=joy.onpointercancel=stop;
+const b=$('jp'),jump=v=>{j=v;b.classList.toggle('on',v);send();};
+b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);jump(true);};b.onpointerup=b.onpointercancel=()=>jump(false);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();jump(false);}});
+document.addEventListener('contextmenu',e=>e.preventDefault());
+</script></body></html>

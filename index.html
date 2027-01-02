@@ -330,6 +330,8 @@ svg.art{width:100%;height:auto;max-height:34dvh}.art .fat,.art .bal{transition:t
 .hud-pill,.ctrl-btn{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 .menu p.devby{position:static;grid-column:1;text-align:center;font-size:12px;opacity:1;color:#ffe9ef;margin:4px 0;text-shadow:0 1px 3px #000}
 .shop button.secret{border-color:#ffd23f;background:linear-gradient(160deg,#5a3b00,#3b1470)}.shop button.lock canvas{filter:brightness(0) opacity(.55)}
+#coop-qr svg{width:min(170px,34dvh);height:auto;background:#fff;border-radius:12px;display:block;margin:auto}#coop-link{font-size:11px;word-break:break-all;user-select:text}
+@media(orientation:landscape) and (max-height:520px){#screen-panel h2{margin:0}#coop-qr svg{width:min(140px,34dvh)}}
 </style>
 </head>
 <body>
@@ -366,7 +368,7 @@ svg.art{width:100%;height:auto;max-height:34dvh}.art .fat,.art .bal{transition:t
     <div class="card menu">
       <canvas class="hero" width="200" height="220"></canvas>
       <h1>Correria nas Veias</h1>
-      <p class="devby">Versão 2.1 · Dev by: Cleibson</p>
+      <p class="devby">Versão 2.2 · Dev by: Cleibson</p>
       <div class="menu-body">
         <input type="text" id="player-name-input" placeholder="Seu nome" maxlength="24" aria-label="Seu nome">
         <button class="btn play" onclick="startGame()">▶ JOGAR</button>
@@ -896,9 +898,47 @@ svg.art{width:100%;height:auto;max-height:34dvh}.art .fat,.art .bal{transition:t
   function loop(now) {
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
-    if (state === 'play') update(dt);
+    if (state === 'play') { update(dt); if(state==='play') p2Update(dt); }
     if(state!=='bonus'&&!document.getElementById('comic')&&!document.getElementById('bonus')&&document.getElementById('screen-start').classList.contains('hidden'))draw();
     requestAnimationFrame(loop);
+  }
+
+  // ---- Coop (teste): outro celular como controle ----
+  const CO={peer:null,conn:null,code:'',in:{x:0,j:false},seen:0,p:null,held:false};
+  const lib=(src,name)=>window[name]?Promise.resolve():new Promise((ok,no)=>{const t=document.createElement('script');t.src=src;t.onload=ok;t.onerror=()=>{t.remove();no();};document.head.append(t);});
+  const coopText=t=>{const el=document.getElementById('coop-st');if(el)el.textContent=t;};
+  function coopStop(){CO.conn=null;CO.p=null;CO.in={x:0,j:false};}
+  function coopPanel(){
+    panel(`<h2>🎮 Coop (teste)</h2><p>O Jogador 2 lê o código com o celular.</p><div id="coop-qr"></div><p id="coop-link"></p><p id="coop-st">Preparando…</p>`,
+      [['▶ Jogar fase 1','btn-green',()=>{mode=1;play(0);}],['Fechar','btn-secondary',()=>{}]]);
+    const show=()=>{const url=new URL('controle.html?sala='+CO.code,location.href).href;document.getElementById('coop-link').textContent=url;
+      if(window.qrcode){const q=qrcode(0,'M');q.addData(url);q.make();const box=document.getElementById('coop-qr');if(box)box.innerHTML=q.createSvgTag({cellSize:4,margin:8,scalable:true});}
+      coopText(CO.conn?'✅ Jogador 2 conectado!':'Aguardando o Jogador 2…');};
+    Promise.all([lib('https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js','Peer'),lib('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js','qrcode').catch(()=>{})]).then(()=>{
+      if(CO.peer&&!CO.peer.destroyed&&!CO.peer.disconnected){show();return;}
+      CO.peer&&CO.peer.destroy();CO.code=Array.from({length:5},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.random()*31|0]).join('');
+      CO.peer=new Peer('correria-veias-'+CO.code);CO.peer.on('open',show);
+      CO.peer.on('error',()=>coopText('Não foi possível criar a sala. Confira a rede e abra de novo.'));
+      CO.peer.on('connection',c=>{if(CO.conn&&CO.conn.open&&performance.now()-CO.seen<3000){c.on('open',()=>c.close());return;}
+        CO.conn=c;CO.seen=performance.now();c.on('data',d=>{if(CO.conn!==c||!d)return;CO.seen=performance.now();CO.in={x:Math.max(-1,Math.min(1,+d.x||0)),j:!!d.j};});
+        c.on('open',()=>{coopText('✅ Jogador 2 conectado!');say('Jogador 2 entrou!');beep(880,.2,'triangle');});
+        c.on('close',()=>{if(CO.conn===c){coopStop();say('Jogador 2 saiu.');coopText('Aguardando o Jogador 2…');}});});
+    }).catch(()=>coopText('Precisa de internet para abrir o coop.'));}
+  function p2Update(dt){
+    if(!CO.conn||flat()||freeze)return;const C=currentStage,P=player;
+    const spawn=()=>{CO.p={x:P.x,y:P.y-60,w:36,h:48,vx:0,vy:-200,facing:P.facing,anim:0,onGround:false,ground:null,C};};
+    if(!CO.p||CO.p.C!==C)spawn();const q=CO.p,inp=performance.now()-CO.seen<1000?CO.in:{x:0,j:false};
+    const g=q.ground;if(g&&g.seenX!==undefined){q.x+=g.x-g.seenX;q.y+=g.y-g.seenY;}
+    q.vx+=Math.max(-2000*dt,Math.min(2000*dt,inp.x*285-q.vx));if(inp.x)q.facing=Math.sign(inp.x);q.anim+=Math.abs(q.vx)*dt*.055;
+    if(inp.j&&!CO.held&&q.onGround){q.vy=-700;beep(420,.08);}CO.held=inp.j;
+    q.vy=Math.min(900,q.vy+1450*dt);const solids=[...C.platforms.filter(p=>!open(p)),...C.crates];
+    q.x=Math.max(0,q.x+q.vx*dt);for(const p of solids)if(p.wall&&hit(q,p)&&q.y+q.h>p.y+10)q.x=q.x+18<p.x+p.w/2?p.x-q.w:p.x+p.w;
+    const foot=q.y+q.h;q.y+=q.vy*dt;q.onGround=false;q.ground=null;
+    for(const p of solids){if(p.wall&&q.vy<0&&hit(q,p)&&q.y>p.y+p.h-20){q.y=p.y+p.h;q.vy=0;}
+      if(q.vy>=0&&q.x+q.w>p.x-8&&q.x<p.x+p.w+8&&foot<=p.y+20&&q.y+q.h>=p.y){q.y=p.y-q.h;q.vy=0;q.onGround=true;q.ground=p;}}
+    if(q.ground){q.ground.seenX=q.ground.x;q.ground.seenY=q.ground.y;}
+    for(const c of C.platelets)if(!c.collected&&Math.hypot(q.x+18-c.x,q.y+24-c.y)<42){c.collected=true;score+=c.type=='large'?50:25;SAVE.coins++;save();burst(c.x,c.y,'#ffd166');updateHUD();}
+    if(q.y>640||C.acid.some(a=>q.x+28>a.x&&q.x+8<a.x+a.w&&q.y+q.h>538)||Math.abs(q.x-P.x)>520){spawn();burst(P.x+18,P.y,'#7dffb0','P2 voltou!');}
   }
 
   const hit=(a,b)=>a.x+a.w>b.x&&a.x<b.x+b.w&&a.y+a.h>b.y&&a.y<b.y+b.h;
@@ -1142,7 +1182,8 @@ svg.art{width:100%;height:auto;max-height:34dvh}.art .fat,.art .bal{transition:t
     if(C.punch&&P.ch>.15){ctx.globalAlpha=.5;oval(0,-40,30+Math.min(P.ch,.45)*60,40+Math.min(P.ch,.45)*60,P.ch>.45?'#ffd23f':'#fff');ctx.globalAlpha=1;}
     if(C.punch){const q=Math.max(0,P.pt||0);ctx.translate(q*34,0);ctx.rotate(q*1.1-(P.ch>.1?.16:0));}
     drawHero(ctx,{jet:C.jet&&C.jet.got,gun:C.shoot,recoil:keys.fire,charge:C.punch?Math.min(1,(P.ch||0)/.45):0,float:1,nofront:C.punch&&C.ammo.length>0,t,p:P.anim,run:P.onGround&&Math.abs(P.vx)>25,air:!P.onGround,wave:P.idle>2.5,hurt:!P.star&&P.invuln>1.2,swim:C.water});ctx.restore();
-    if(fx.length>90)fx.splice(0,fx.length-90);fx=fx.filter(f=>(f.l-=fdt)>0);for(const f of fx){f.x+=f.vx*fdt;f.y+=f.vy*fdt;if(f.t)text(f.t,f.x,f.y,18,f.c);else if(f.b){ctx.strokeStyle='#ffd9df';ctx.lineWidth=2;ctx.beginPath();ctx.arc(f.x+Math.sin(f.l*9)*4,f.y,5,0,7);ctx.stroke();}else{f.vy+=600*fdt;oval(f.x,f.y,3,3,f.c);}}
+    if(fx.length>90)fx.splice(0,fx.length-90);if(CO.conn&&CO.p&&CO.p.C===C){const q=CO.p;ctx.save();ctx.translate(q.x+18,q.y+49);ctx.scale(q.facing,1);drawHero(ctx,{skin:'hemacia',t:t+1,p:q.anim,run:q.onGround&&Math.abs(q.vx)>25,air:!q.onGround});ctx.restore();text('P2',q.x+18,q.y-68,16,'#ffe17a');}
+    fx=fx.filter(f=>(f.l-=fdt)>0);for(const f of fx){f.x+=f.vx*fdt;f.y+=f.vy*fdt;if(f.t)text(f.t,f.x,f.y,18,f.c);else if(f.b){ctx.strokeStyle='#ffd9df';ctx.lineWidth=2;ctx.beginPath();ctx.arc(f.x+Math.sin(f.l*9)*4,f.y,5,0,7);ctx.stroke();}else{f.vy+=600*fdt;oval(f.x,f.y,3,3,f.c);}}
     ctx.restore();
     if(C.chase&&C.chase.x!=null){const k=Math.max(0,C.chase.beat)/.42;box(0,0,14,h,`rgba(255,30,60,${k})`);box(0,0,w,8,`rgba(255,30,60,${k*.7})`);text('FUJA ▶▶',w/2,land?92:160,28+k*8,'#ffe17a');}
     const Bo=C.boss;if(Bo.hp>0&&player.x>Bo.start-60){const W=Math.min(340,w*.6),X=(w-W)/2,Y=land?78:128,f=Bo.hp/Bo.max,pill=(x,y,wd,ht,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.roundRect(x,y,wd,ht,ht/2);ctx.fill();};
@@ -1243,6 +1284,7 @@ svg.art{width:100%;height:auto;max-height:34dvh}.art .fat,.art .bal{transition:t
     const r=34+Math.sin(t*9)*3+(warn?7:0);oval(B.x+28,cy,r+12,r+12,warn?'#ffd23f99':'#7fffea55');oval(B.x+28,cy,r,r,'#3a0210');oval(B.x+28,cy,r*.7,r*.7,B.hit?'#fff':'#ffd23f');oval(B.x+28,cy,r*.3,r*.3,'#ff3b5c');}
   function poly([c,...q]){ctx.fillStyle=c;ctx.beginPath();q.forEach((v,i)=>i?ctx.lineTo(...v):ctx.moveTo(...v));ctx.fill();}
   const list=()=>panel(`<h2>🏅 Conquistas ${Object.keys(ACH.u).length}/${TROPHIES.length}</h2><div class="ach">${TROPHIES.map(([id,n,d,m])=>`<div class="${ACH.u[id]?'on':''}"><b>${ACH.u[id]?m:'🔒'}</b><span><strong>${n}</strong><small>${d}</small></span></div>`).join('')}</div>`,[['Fechar','btn-green',()=>{}]]);
+  const cb=document.createElement('button');cb.className='btn btn-secondary';cb.textContent='🎮 Coop (teste)';cb.onclick=()=>coopPanel();document.querySelector('.menu-grid').append(cb);
   const ab=document.createElement('button');ab.className='btn btn-secondary';ab.textContent='🏅 Conquistas';ab.onclick=list;document.querySelector('.menu-grid').append(ab);
   function shop(msg=''){panel(`<h2>👕 Lojinha</h2><p>🟡 ${SAVE.coins} plaquetas ${msg}</p><div class="shop">${SKINS.map(([id,n,c])=>{const sec=SECRET[id],lock=sec&&!sec[1]();return `<button data-id="${id}" class="${SAVE.skin==id?'on':''} ${sec?'secret':''} ${lock?'lock':''}"><canvas class="hero" data-skin="${id}" width="200" height="220"></canvas><b>${lock?'??? Secreta':n}</b><small>${lock?'🔒 '+sec[0]:SAVE.skin==id?'Vestindo':SAVE.own.includes(id)||sec?'Vestir':'🟡 '+c}</small></button>`;}).join('')}</div>`,[['Fechar','btn-green',()=>{}]]);
     scr.querySelectorAll('.shop button').forEach(b=>b.onclick=()=>{const [id,n,c]=SKINS.find(k=>k[0]==b.dataset.id),sec=SECRET[id];
